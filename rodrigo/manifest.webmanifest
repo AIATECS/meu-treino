@@ -1,7 +1,7 @@
 {
   "name": "Treino do Rodrigo",
   "short_name": "Treino",
-  "description": "Treinos, cargas e evolução — com o Theo.",
+  "description": "Treinos, cargas e evolução — com o MGPS.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

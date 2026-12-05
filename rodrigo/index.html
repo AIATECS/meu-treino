@@ -559,7 +559,7 @@ a.btn{text-decoration:none}
   <button data-tab="corpo"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 10.5l4-1 4 1M9.5 21l2.5-6 2.5 6"/></svg>Corpo</button>
   <button data-tab="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 12a8 8 0 0116 0 8 8 0 01-16 0z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>Ajustes</button>
 </nav>
-<div class="juju" id="juju"><div class="jbub" id="jbub" role="status" aria-live="polite"><button class="jx" id="jx" aria-label="Fechar">×</button><b>Theo · seu personal</b><p id="jtxt"></p><div class="jact" id="jact"><button id="jmore">Outra dica</button><button id="jhide">Esconder</button></div></div><button class="jbody" id="jbody" aria-label="Falar com o Theo"><svg viewBox="0 0 120 150" aria-hidden="true">
+<div class="juju" id="juju"><div class="jbub" id="jbub" role="status" aria-live="polite"><button class="jx" id="jx" aria-label="Fechar">×</button><b>MGPS · seu personal</b><p id="jtxt"></p><div class="jact" id="jact"><button id="jmore">Outra dica</button><button id="jhide">Esconder</button></div></div><button class="jbody" id="jbody" aria-label="Falar com o MGPS"><svg viewBox="0 0 120 150" aria-hidden="true">
  <ellipse cx="60" cy="144" rx="28" ry="5" fill="rgba(90,20,50,.14)"/>
  <path d="M88 40 Q104 52 96 78 Q92 66 84 58Z" fill="#5a3a2a"/>
  <rect x="54" y="84" width="12" height="14" rx="4" fill="#f2c9a8"/>
@@ -578,7 +578,7 @@ a.btn{text-decoration:none}
  <ellipse cx="42" cy="73" rx="5" ry="3" fill="#f29ab4" opacity=".7"/><ellipse cx="78" cy="73" rx="5" ry="3" fill="#f29ab4" opacity=".7"/>
  <path d="M53 76 Q60 82 67 76" fill="none" stroke="#a8513f" stroke-width="2.2" stroke-linecap="round"/>
 </svg></button></div>
-<button class="jshow" id="jshow" hidden>Theo</button>
+<button class="jshow" id="jshow" hidden>MGPS</button>
 <div class="toast" id="toast"></div>
 <div id="timer">
   <b id="tclock">2:00</b>
@@ -1261,7 +1261,7 @@ function header(){
   if(state.screen!=="home"){
     var t = state.screen==="detail" ? "Detalhe do treino" : state.screen==="medir" ? "Nova medição" :
             state.screen==="metas" ? "Objetivos" : state.screen==="novameta" ? "Nova meta" :
-            state.screen==="recordes" ? "Recordes" : state.screen==="checkin" ? "Antes de começar" : state.screen==="preview" ? "Ver treino" : state.screen==="cardionovo" ? (state.param?"Editar cardio":"Registrar cardio") : state.screen==="cardioplay" ? "Cardio guiado" : state.screen==="bionovo" ? "Nova bioimpedância" : state.screen==="desafios" ? "Desafios do Theo" : state.screen==="exevo" ? esc(state.param||"Exercício") : state.screen==="relatorio" ? "Relatório da semana" : state.screen==="protoedit" ? "Editar protocolo" : "Editar treino";
+            state.screen==="recordes" ? "Recordes" : state.screen==="checkin" ? "Antes de começar" : state.screen==="preview" ? "Ver treino" : state.screen==="cardionovo" ? (state.param?"Editar cardio":"Registrar cardio") : state.screen==="cardioplay" ? "Cardio guiado" : state.screen==="bionovo" ? "Nova bioimpedância" : state.screen==="desafios" ? "Desafios do MGPS" : state.screen==="exevo" ? esc(state.param||"Exercício") : state.screen==="relatorio" ? "Relatório da semana" : state.screen==="protoedit" ? "Editar protocolo" : "Editar treino";
     return '<button class="back" data-act="back">‹</button><h1>'+t+'</h1>';
   }
   var titles={treinar:"Treino do Rodrigo",historico:"Histórico",evolucao:"Evolução",cardio:"Cardio",corpo:"Bioimpedância",medidas:"Medidas",ajustes:"Ajustes"};
@@ -1352,7 +1352,7 @@ function viewHome(){
     (pr? '<b>'+fmtW(pr.w)+'<span class="tiny"> kg</span></b><span class="sub">'+esc(pr.nome)+'</span>'
        : '<b>–</b><span class="sub">nenhum ainda</span>')+'</button>';
   h+='<button class="dcard" data-act="vaicorpo" style="text-align:left"><span class="tiny">Gordura</span>'+
-    (bu&&bu.gord? '<b>'+fmtW(egH? Math.round(egH.gord*10)/10 : bu.gord)+'<span class="tiny"> %</span></b><span class="sub">'+(egH&&egH.perda>0? 'estimativa do Theo 🔮':'última medição')+'</span>' : '<b>–</b><span class="sub">toque para registrar</span>')+'</button>';
+    (bu&&bu.gord? '<b>'+fmtW(egH? Math.round(egH.gord*10)/10 : bu.gord)+'<span class="tiny"> %</span></b><span class="sub">'+(egH&&egH.perda>0? 'estimativa do MGPS 🔮':'última medição')+'</span>' : '<b>–</b><span class="sub">toque para registrar</span>')+'</button>';
   h+='</div>';
   var al=alertas();
   if(al.length){
@@ -1687,7 +1687,7 @@ function viewProgress(){
       '<span class="antd '+cls+'">'+(r.d>0?'▲ +'+fmtW(r.d):r.d<0?'▼ '+fmtW(r.d):'= igual')+'</span></button>'; });
   h+='</div><p class="note" style="text-align:center">Antes = primeira vez que você registrou · Agora = último treino. Toque num exercício para ver o gráfico.</p>';
   h+='<button class="relteaser" data-act="irrecordes"><span class="re">🏆</span><div class="grow"><b>Recordes pessoais</b><div class="small muted">'+eventosPR().length+' recordes batidos</div></div><span class="chev">›</span></button>';
-  h+='<button class="relteaser" data-act="relatorio"><span class="re">📊</span><div class="grow"><b>Relatório da semana</b><div class="small muted">Resumo com o Theo, dá para salvar como imagem</div></div><span class="chev">›</span></button>';
+  h+='<button class="relteaser" data-act="relatorio"><span class="re">📊</span><div class="grow"><b>Relatório da semana</b><div class="small muted">Resumo com o MGPS, dá para salvar como imagem</div></div><span class="chev">›</span></button>';
   return h;
 }
 function viewExEvo(sel){
@@ -3064,14 +3064,14 @@ function blocoProjecao(b){
   var peso=b.peso||55, mg0=b.mgord||(b.peso*b.gord/100), k=kcalPlanoSemana(peso), adesao=state.projAd||1, def=num(DB.deficit)||0;
   var semanal=k.total*adesao*REALISMO+def*7, out=[1,4,8,12].map(function(w){ var perda=semanal*w/7700, mg=Math.max(0,mg0-perda), pt=peso-perda+MUSC_SEM*adesao*w; return {w:w,perda:perda,mg:mg,pt:pt,g:mg/pt*100}; });
   var u=out[0];
-  var h='<div class="secao">Projeção do Theo 🔮</div><div class="card estcard">'+
+  var h='<div class="secao">Projeção do MGPS 🔮</div><div class="card estcard">'+
     '<div class="flex" style="align-items:flex-start"><div class="grow"><div class="tiny">Daqui a 1 semana, seguindo o plano</div>'+
     '<div class="estbig">'+fmtW(Math.round(u.g*10)/10)+'<span>% de gordura</span></div>'+
     '<div class="small muted">≈ '+Math.round(u.perda*1000)+' g de gordura a menos · peso ≈ '+fmtW(Math.round(u.pt*10)/10)+' kg</div></div>'+
     '<div class="estjuju">'+jujuSVG("energia")+'</div></div>'+
     '<div class="projseg"><button class="'+(adesao===1?'on':'')+'" data-act="projad" data-v="1">Plano completo</button><button class="'+(adesao===0.5?'on':'')+'" data-act="projad" data-v="0.5">Metade do plano</button></div>'+
     '<div class="projgrid">'+out.map(function(o){ return '<div><span>'+(o.w===1?'1 semana':o.w+' semanas')+'</span><b>'+fmtW(Math.round(o.g*10)/10)+'%</b><em>'+fmtW(Math.round(o.mg*10)/10)+' kg de gordura</em></div>'; }).join('')+'</div>'+
-    '<div class="small muted" style="margin-top:12px">O plano da semana: '+k.nt+' treinos de musculação (≈ '+k.musc.toLocaleString("pt-BR")+' kcal) + cardio A a E (≈ '+k.card.toLocaleString("pt-BR")+' kcal) = '+Math.round(k.total*adesao).toLocaleString("pt-BR")+' kcal por semana. Desse total, o Theo considera só uns 40% como gordura queimada de verdade (<b style="color:var(--tx)">≈ '+Math.round(k.total*adesao*REALISMO).toLocaleString("pt-BR")+' kcal</b>), porque parte o corpo gastaria de qualquer jeito e parte a gente compensa comendo um pouco mais ou se mexendo menos no resto do dia.</div>'+
+    '<div class="small muted" style="margin-top:12px">O plano da semana: '+k.nt+' treinos de musculação (≈ '+k.musc.toLocaleString("pt-BR")+' kcal) + cardio A a E (≈ '+k.card.toLocaleString("pt-BR")+' kcal) = '+Math.round(k.total*adesao).toLocaleString("pt-BR")+' kcal por semana. Desse total, o MGPS considera só uns 40% como gordura queimada de verdade (<b style="color:var(--tx)">≈ '+Math.round(k.total*adesao*REALISMO).toLocaleString("pt-BR")+' kcal</b>), porque parte o corpo gastaria de qualquer jeito e parte a gente compensa comendo um pouco mais ou se mexendo menos no resto do dia.</div>'+
     '<label class="defrow"><span class="small">Sua dieta tem déficit? <span class="muted">(kcal por dia, se a nutricionista informou)</span></span><input class="txt" inputmode="numeric" data-deficit="1" value="'+(def||"")+'" placeholder="0"></label>'+
     '<p class="note" style="margin-top:8px">Conta pé no chão: inclui um ganho pequeno de músculo (cerca de 150 g por mês) e quase nenhuma mudança de peso. O que faz a gordura cair mais rápido é a dieta: se a sua nutricionista passou um déficit, coloque acima. A bioimpedância varia com água, ciclo e horário, então compare sempre nas mesmas condições.</p></div>';
   return h;
@@ -3122,7 +3122,7 @@ function blocoDefinicao(b){
   return '<div class="secao">Rumo à definição 🎯</div><div class="card estcard"><div class="between"><div><div class="tiny">Meta de gordura</div><div class="estbig">'+META_GORD+'<span>%</span></div></div>'+
     '<div style="text-align:right"><div class="tiny">Agora</div><div style="font-family:Sora,sans-serif;font-size:26px;font-weight:700">'+fmtW(Math.round(at*10)/10)+'%</div></div></div>'+
     '<div class="bar" style="height:10px"><i style="width:'+pct.toFixed(0)+'%"></i></div><div class="small muted">'+Math.round(pct)+'% do caminho desde '+fmtShort(ini.date)+' ('+fmtW(g0)+'%)</div>'+
-    '<div class="small" style="margin-top:10px">'+(semanas? 'Seguindo o plano, a estimativa é chegar lá em cerca de <b>'+semanas+' semanas</b>'+(def?'':' (mais rápido se a dieta tiver déficit, informe abaixo)')+'.' : 'Cadastre seus treinos de cardio para o Theo estimar o prazo.')+'</div>'+
+    '<div class="small" style="margin-top:10px">'+(semanas? 'Seguindo o plano, a estimativa é chegar lá em cerca de <b>'+semanas+' semanas</b>'+(def?'':' (mais rápido se a dieta tiver déficit, informe abaixo)')+'.' : 'Cadastre seus treinos de cardio para o MGPS estimar o prazo.')+'</div>'+
     '<div class="dicas" style="margin:12px 0 0"><div><span>💪</span><p><b>Manter a força enquanto seca</b>O objetivo é perder gordura sem perder músculo: não precisa bater recorde, precisa não faltar.</p></div>'+
     '<div><span>🍗</span><p><b>Proteína em todas as refeições</b>Depois dos 50, o corpo responde melhor a proteína distribuída no dia. Siga o que sua nutricionista indicar.</p></div>'+
     '<div><span>📏</span><p><b>Meça a cintura</b>Para definição, a fita na altura do umbigo uma vez por mês mostra mais que a balança.</p></div>'+
@@ -3133,7 +3133,7 @@ function viewCorpo(){
   var ant=bioAnt(b), cg=BIOCAMPOS[2], st=statusBio(cg,b.gord), est=estimativaSemanas(), atual=est[est.length-1];
   var h='<div class="hero hj">'+decor()+'<div class="hjtxt"><div class="hi">Bioimpedância · '+fmtShort(b.date)+'</div>'+
     '<h2>Gordura <em>'+fmtW(b.gord)+'%</em></h2><div class="frase">'+
-    (st&&st[0]==="Alto"? 'Acima da faixa ideal ('+fmtW(cg.min)+'–'+fmtW(cg.max)+'%). Treino + cardio + constância: o Theo está contigo! 💪' : 'Dentro da faixa ('+fmtW(cg.min)+'–'+fmtW(cg.max)+'%). Músculo acima da média: agora é secar mantendo a força! 💪')+'</div></div>'+
+    (st&&st[0]==="Alto"? 'Acima da faixa ideal ('+fmtW(cg.min)+'–'+fmtW(cg.max)+'%). Treino + cardio + constância: o MGPS está contigo! 💪' : 'Dentro da faixa ('+fmtW(cg.min)+'–'+fmtW(cg.max)+'%). Músculo acima da média: agora é secar mantendo a força! 💪')+'</div></div>'+
     '<div class="hjart">'+jujuSVG("biceps")+'</div></div>';
   h+='<div class="card">'+'<div class="between"><span class="tiny">Gordura corporal</span>'+(st?'<span class="bst '+st[1]+'">'+st[0]+'</span>':'')+'</div>'+gaugeGordura(b.gord,cg)+'</div>';
   h+='<div class="biogrid">';
@@ -3146,7 +3146,7 @@ function viewCorpo(){
   h+=blocoDefinicao(b);
   h+=blocoProjecao(b);
 
-  /* estimativa do Theo */
+  /* estimativa do MGPS */
   if(atual && est.some(function(w){ return w.kcal>0; })){
     h+='<div class="secao">Pelo que você já treinou</div><div class="card estcard"><div class="flex" style="align-items:flex-start">'+
       '<div class="grow"><div class="tiny">Hoje, pelo que você treinou desde '+fmtShort(b.date)+'</div>'+
@@ -3159,9 +3159,9 @@ function viewCorpo(){
         '<div class="small muted">'+w.nm+' treino'+(w.nm===1?'':'s')+' · '+w.nc+' cardio'+(w.nc===1?'':'s')+(w.mc?' ('+Math.round(w.mc)+' min)':'')+
         ' · '+w.kcal.toLocaleString("pt-BR")+' kcal</div><div class="bar"><i style="width:'+Math.min(100,w.kcal/3500*100)+'%"></i></div>'+
         '<div class="small">≈ <b>'+Math.round(w.perda*1000)+' g</b> de gordura a menos'+(w.kcal? ' (musculação '+w.kmus+' + cardio '+w.kcar+' kcal)' : ' — semana sem treino registrado')+'</div></div>'; });
-    h+='</div><p class="note" style="margin-top:10px">Como o Theo calcula: pega as calorias dos treinos (as que você anotar, ou uma estimativa pela duração, intensidade e seu peso), considera uns 40% delas como gordura queimada de verdade e divide por 7.700 kcal (mais ou menos 1 kg de gordura). Se você informou o déficit da dieta, ele entra também. É uma estimativa: o número de verdade vem da próxima bioimpedância (de preferência de manhã, em jejum e na mesma balança).</p></div>';
+    h+='</div><p class="note" style="margin-top:10px">Como o MGPS calcula: pega as calorias dos treinos (as que você anotar, ou uma estimativa pela duração, intensidade e seu peso), considera uns 40% delas como gordura queimada de verdade e divide por 7.700 kcal (mais ou menos 1 kg de gordura). Se você informou o déficit da dieta, ele entra também. É uma estimativa: o número de verdade vem da próxima bioimpedância (de preferência de manhã, em jejum e na mesma balança).</p></div>';
   }
-  if(!(atual && est.some(function(w){ return w.kcal>0; }))) h+='<div class="ckbanner">Assim que você registrar treinos e cardio depois de '+fmtShort(b.date)+', o Theo mostra aqui a estimativa real, semana a semana, com base no que você fez.</div>';
+  if(!(atual && est.some(function(w){ return w.kcal>0; }))) h+='<div class="ckbanner">Assim que você registrar treinos e cardio depois de '+fmtShort(b.date)+', o MGPS mostra aqui a estimativa real, semana a semana, com base no que você fez.</div>';
   h+='<button class="btn pri full" style="margin:6px 0 4px;padding:15px" data-act="bionova">+ Nova bioimpedância</button>';
   /* histórico */
   var hist=(DB.bio||[]).slice().sort(function(a,b){ return b.date-a.date; });
@@ -3205,7 +3205,7 @@ function dicasCarga(it){
 }
 function abreDicasCarga(i){
   var it=DB.active && DB.active.items[i]; if(!it) return; var r=dicasCarga(it); state.dcIdx=i;
-  var h='<div class="sheetbg" data-act="fechasheet"></div><div class="sheet tall"><div class="between"><div class="flex"><div class="sjuju">'+jujuSVG("tchau")+'</div><div><div class="tiny">Theo · seu personal</div><h3>Não conseguiu esse peso?</h3></div></div>'+
+  var h='<div class="sheetbg" data-act="fechasheet"></div><div class="sheet tall"><div class="between"><div class="flex"><div class="sjuju">'+jujuSVG("tchau")+'</div><div><div class="tiny">MGPS · seu personal</div><h3>Não conseguiu esse peso?</h3></div></div>'+
     '<button class="jx" style="position:static" data-act="fechasheet" aria-label="Fechar">×</button></div>'+
     '<p class="small" style="margin:10px 0 4px;line-height:1.5">'+esc(r.intro)+'</p><div class="dicas">';
   r.d.forEach(function(x){ h+='<div><span>'+x.e+'</span><p><b>'+esc(x.t)+'</b>'+esc(x.x)+(x.a?'<span class="dca">'+x.a+'</span>':'')+'</p></div>'; });
@@ -3299,7 +3299,7 @@ function cardDesafio(d){ var ok=d.v>=1||(DB.desafiosOk||{})[d.id];
     '<div class="small">'+(ok?'✅ Concluído!':esc(d.txt))+'</div></div></div>'; }
 function blocoDesafios(){
   var ds=desafios().filter(function(d){ return d.v<1; }).sort(function(a,b){ return b.v-a.v; }).slice(0,3);
-  var h='<div class="secao between"><span>Desafios do Theo</span><button class="lnk" style="letter-spacing:0;text-transform:none" data-act="vaidesafios">ver todos ›</button></div>';
+  var h='<div class="secao between"><span>Desafios do MGPS</span><button class="lnk" style="letter-spacing:0;text-transform:none" data-act="vaidesafios">ver todos ›</button></div>';
   ds.forEach(function(d){ h+=cardDesafio(d); }); return h;
 }
 function viewDesafios(){
@@ -3352,7 +3352,7 @@ function relImagem(){
     if(x.roundRect){ x.beginPath(); x.roundRect(cx,cy,450,170,32); x.fill(); } else x.fillRect(cx,cy,450,170);
     x.fillStyle="#fff"; x.font="700 64px Sora,sans-serif"; x.fillText(cd[0],cx+34,cy+88); x.font="700 30px Manrope,sans-serif"; x.globalAlpha=.85; x.fillText(cd[1],cx+34,cy+136); x.globalAlpha=1; });
   x.font="700 36px Manrope,sans-serif"; x.fillText("Meta da próxima semana: "+r.prox,70,1180);
-  x.font="600 28px Manrope,sans-serif"; x.globalAlpha=.85; x.fillText("com o Theo 💗",70,1250); x.globalAlpha=1;
+  x.font="600 28px Manrope,sans-serif"; x.globalAlpha=.85; x.fillText("com o MGPS 💗",70,1250); x.globalAlpha=1;
   var img=new Image(), svg=jujuSVG(r.nt>=r.metaT?"trofeu":"biceps").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="360" height="450" ');
   img.onload=function(){ x.drawImage(img,W-400,60,360,450); baixa(); }; img.onerror=baixa;
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
@@ -3432,7 +3432,7 @@ function confete(){
     jsay(Math.random()<.5? jStatus() : "Dica: "+DICAS_TREINO[jj.i++%DICAS_TREINO.length],true); });
   $("#jmore").addEventListener("click",function(){ jsay("Dica: "+DICAS_TREINO[jj.i++%DICAS_TREINO.length],true); });
   $("#jx").addEventListener("click",function(){ $("#jbub").classList.remove("on"); clearTimeout(jj.t); });
-  $("#jhide").addEventListener("click",function(){ setJ(false); toast("O Theo foi descansar. Toque em Theo para chamar."); });
+  $("#jhide").addEventListener("click",function(){ setJ(false); toast("O MGPS foi descansar. Toque em MGPS para chamar."); });
   $("#jshow").addEventListener("click",function(){ setJ(true); jsay("Voltei! Bora treinar?",true,4000); });
   if(!jOn()) setJ(false);
 })();

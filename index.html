@@ -409,7 +409,7 @@ nav.tabs button{font-size:9.5px;padding:8px 0}
 .pegrid .txt{padding:10px 8px;text-align:center;font-weight:700}
 input.txt.mini{width:54px;display:inline-block;padding:6px;text-align:center}
 
-nav.tabs{padding:6px}nav.tabs button{font-size:8.8px;gap:2px;padding:7px 0}nav.tabs svg{width:19px;height:19px}
+nav.tabs{padding:6px}nav.tabs button{font-size:9.5px;gap:2px;padding:7px 0}nav.tabs svg{width:20px;height:20px}
 .bst{font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px}
 .st-ok{background:rgba(61,220,151,.15);color:var(--ok)}.st-alto{background:rgba(255,181,71,.16);color:var(--warn)}.st-baixo{background:rgba(122,168,255,.15);color:var(--info)}
 .gauge{position:relative;margin:18px 0 18px}
@@ -438,7 +438,6 @@ nav.tabs{padding:6px}nav.tabs button{font-size:8.8px;gap:2px;padding:7px 0}nav.t
   <button data-tab="evolucao"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7.5 15l3.5-4 3 2.5L20 7"/></svg>Evolução</button>
   <button data-tab="cardio"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Cardio</button>
   <button data-tab="corpo"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 10.5l4-1 4 1M9.5 21l2.5-6 2.5 6"/></svg>Corpo</button>
-  <button data-tab="medidas"><svg viewBox="0 0 24 24"><path d="M3 8.5h18v7H3z"/><path d="M7 8.5v3M11 8.5v4M15 8.5v3M19 8.5v4"/></svg>Medidas</button>
   <button data-tab="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 12a8 8 0 0116 0 8 8 0 01-16 0z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>Ajustes</button>
 </nav>
 <div class="juju" id="juju"><div class="jbub" id="jbub" role="status" aria-live="polite"><button class="jx" id="jx" aria-label="Fechar">×</button><b>Juju · sua personal</b><p id="jtxt"></p><div class="jact" id="jact"><button id="jmore">Outra dica</button><button id="jhide">Esconder</button></div></div><button class="jbody" id="jbody" aria-label="Falar com a Juju"><svg viewBox="0 0 120 150" aria-hidden="true">
@@ -1215,21 +1214,17 @@ function viewHome(){
   h+='</div><div class="secao">Seu painel</div>';
   var umed=(DB.medidas||[]).length? DB.medidas.slice().sort(function(x,y){ return y.date-x.date; })[0] : null;
   h+='<div class="dash">';
-  h+='<button class="dcard" data-act="pesar" style="text-align:left"><span class="tiny">Peso</span>'+
-    (pi? '<b>'+fmtW(pi.atual)+'<span class="tiny"> kg</span></b><span class="sub">'+
-        (pi.media!=null? 'média 7d '+fmtW(Math.round(pi.media*10)/10) : 'toque para pesar')+'</span>'
-      : '<b>–</b><span class="sub">toque para pesar</span>')+'</button>';
+  var bu=bioUlt(), esH=estimativaSemanas(), egH=esH.length?esH[esH.length-1]:null;
+  h+='<button class="dcard" data-act="vaicorpo" style="text-align:left"><span class="tiny">Peso</span>'+
+    (bu&&bu.peso? '<b>'+fmtW(bu.peso)+'<span class="tiny"> kg</span></b><span class="sub">bioimpedância de '+fmtShort(bu.date)+'</span>' : '<b>–</b><span class="sub">toque para registrar</span>')+'</button>';
   var csH=cardioSemana();
   h+='<button class="dcard" data-act="vaicardio"><span class="tiny">Cardio na semana</span><b>'+Math.round(csH.min)+'<span class="tiny"> / '+cardioMeta()+' min</span></b>'+
     '<span class="sub">'+(protoHoje()? 'hoje: Cardio '+protoHoje().id+' · '+Math.round(durTotal(expande(protoHoje(),1,semanaRetorno()))/60)+' min' : 'toque para registrar')+'</span></button>';
-  h+='<div class="dcard"><span class="tiny">Volume na semana</span><b>'+(Math.round(rs.vol/100)/10)+'<span class="tiny"> t</span></b>'+
-    '<span class="sub">'+rs.series+' séries efetivas</span></div>';
   h+='<button class="dcard" data-act="irrecordes" style="text-align:left"><span class="tiny">Último recorde</span>'+
     (pr? '<b>'+fmtW(pr.w)+'<span class="tiny"> kg</span></b><span class="sub">'+esc(pr.nome)+'</span>'
        : '<b>–</b><span class="sub">nenhum ainda</span>')+'</button>';
-  h+='<button class="dcard" data-act="irmedidas" style="text-align:left"><span class="tiny">Medidas</span>'+
-    (umed? '<b>'+Math.round((Date.now()-umed.date)/864e5)+'<span class="tiny"> dias</span></b><span class="sub">desde a última</span>'
-     : '<b>–</b><span class="sub">toque para medir</span>')+'</button>';
+  h+='<button class="dcard" data-act="vaicorpo" style="text-align:left"><span class="tiny">Gordura</span>'+
+    (bu&&bu.gord? '<b>'+fmtW(egH? Math.round(egH.gord*10)/10 : bu.gord)+'<span class="tiny"> %</span></b><span class="sub">'+(egH&&egH.perda>0? 'estimativa da Juju 🔮':'última medição')+'</span>' : '<b>–</b><span class="sub">toque para registrar</span>')+'</button>';
   h+='</div>';
   var al=alertas();
   if(al.length){
@@ -1958,6 +1953,7 @@ document.addEventListener("click",function(ev){
     DB.bio.push(e); if(e.peso){ DB.medidas.push({id:uid(),date:e.date,vals:{peso:e.peso}}); }
     save(); state.bform=null; go("corpo","home"); toast("Bioimpedância salva"); jsay("Medição nova! Agora a estimativa recomeça a partir dela. 💗",true,5000); return; }
   if(act==="bioapaga"){ if(!confirm("Apagar esta medição?")) return; DB.bio=DB.bio.filter(function(x){ return x.id!==id; }); save(); render(); return; }
+  if(act==="vaicorpo"){ go("corpo","home"); return; }
   if(act==="vaicardio"){ go("cardio","home"); return; }
   if(act==="cnovo"){ state.cform={tipo:b.dataset.k,int:"moderado",dia:isoOf(Date.now())}; go("cardio","cardionovo"); return; }
   if(act==="crepete"){ var u=DB.cardio[0]; state.cform={tipo:u.tipo,min:u.min,km:u.km||"",int:u.int,nota:u.nota,dia:isoOf(Date.now())}; go("cardio","cardionovo"); return; }

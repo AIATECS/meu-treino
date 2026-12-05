@@ -841,6 +841,12 @@ function motor(name, faixa){
     }
     return r;
   }
+  var prevE=h.length>1?h[h.length-2]:null, duasNoTopo = prevE && prevE.mw===last.mw && prevE.minRep>=top;
+  if(top && last.minRep>=top && !duasNoTopo){
+    r.status="quase"; r.chip="segurar"; r.carga=last.mw;
+    r.msg="Você fechou "+top+" repetições com "+fmtW(last.mw)+" kg. Para definição, repita essa carga mais um treino com execução perfeita (descida em 3 segundos, sem roubar). Se fechar de novo, aí o app sobe um degrau.";
+    return r;
+  }
   if(top && last.minRep>=top){
     r.status="subir"; r.chip="subir carga"; r.carga=sugereCarga(last.mw);
     r.msg="Você fechou "+top+" repetições em todas as séries efetivas com "+fmtW(last.mw)+
@@ -1405,7 +1411,7 @@ function fraseDoDia(st){
   if(pz && pz.dias===0) return rs.n>1 ? rs.n+" treinos nesta semana. Você está on fire!" : "Treino de hoje feito. Orgulho!";
   if(rs.n>=3) return rs.n+" treinos nesta semana. Constância é tudo!";
   if(st>=2) return st+" semanas seguidas treinando. Não deixa a sequência cair!";
-  return "Cada treino conta. Um de cada vez.";
+  return "Treino + cardio, sem pressa: definição é constância.";
 }
 function poseHome(){
   var pz=pausaGeral(), rs=resumoSemana(), meta=Math.max(3,Math.min(5,DB.plans.length||4)), hh=new Date().getHours();
@@ -1988,7 +1994,7 @@ function afterRender(){
 }
 
 /* ============================ CRONÔMETRO DE DESCANSO ============================ */
-var TM={ fim:0, dur:120, int:null };
+var TM={ fim:0, dur:90, int:null };
 function tmrPinta(){
   var el=$("#timer"); if(!el) return;
   var falta=Math.max(0, Math.round((TM.fim-Date.now())/1000));
@@ -3025,7 +3031,7 @@ function kcalCardio(c,peso){ if(num(c.kcal)) return num(c.kcal);
   return met*peso*num(c.min)/60; }
 function kcalMusc(s,peso){ var h=(num(s.duration)? s.duration/3600000 : 0.83); h=Math.min(Math.max(h,0.33),1.6); return 5*peso*h; }
 var REALISMO=0.4;   /* 0,8 (desconta o gasto em repouso) × 0,5 (compensação: fome, menos movimento no resto do dia) */
-var MUSC_SEM=0.04;  /* kg de massa magra por semana, seguindo o plano (realista para mulher treinada natural) */
+var MUSC_SEM=0.02;  /* kg de massa magra por semana, seguindo o plano (realista para mulher treinada natural) */
 var GLUTEO_SEM=0.08;/* cm de quadril/glúteo por semana, seguindo o plano (~0,35 cm/mês) */
 function estimativaSemanas(){
   var b=bioUlt(); if(!b) return [];
@@ -3106,6 +3112,22 @@ function blocoMarco(b){
     '<p class="note" style="margin-top:8px">Conta pé no chão para mulher que treina natural: cerca de 0,3–0,4 cm de glúteo por mês com treino de pernas e glúteo em dia, proteína suficiente e sono. O desenho exagera um pouquinho para dar para ver 😉. Genética e ponto de partida mudam o resultado, e medir o quadril com fita uma vez por mês mostra o progresso de verdade.</p></div>';
   return h;
 }
+var META_GORD=19;
+function blocoDefinicao(b){
+  if(!b||!b.gord) return "";
+  var ini=(DB.bio||[]).slice().sort(function(x,y){ return x.date-y.date; })[0], g0=ini.gord, est=estimativaSemanas(), at=est.length?est[est.length-1].gord:b.gord;
+  var peso=b.peso||74, k=kcalPlanoSemana(peso), def=num(DB.deficit)||0, sem=(k.total*REALISMO+def*7)/7700, mg=b.mgord||(peso*b.gord/100);
+  var semanas=null; if(sem>0){ for(var w=1;w<=104;w++){ var m2=mg-sem*w, pt=peso-sem*w+MUSC_SEM*w; if(m2/pt*100<=META_GORD){ semanas=w; break; } } }
+  var pct=Math.max(0,Math.min(100,(g0-at)/Math.max(0.1,g0-META_GORD)*100));
+  return '<div class="secao">Rumo à definição 🎯</div><div class="card estcard"><div class="between"><div><div class="tiny">Meta de gordura</div><div class="estbig">'+META_GORD+'<span>%</span></div></div>'+
+    '<div style="text-align:right"><div class="tiny">Agora</div><div style="font-family:Sora,sans-serif;font-size:26px;font-weight:700">'+fmtW(Math.round(at*10)/10)+'%</div></div></div>'+
+    '<div class="bar" style="height:10px"><i style="width:'+pct.toFixed(0)+'%"></i></div><div class="small muted">'+Math.round(pct)+'% do caminho desde '+fmtShort(ini.date)+' ('+fmtW(g0)+'%)</div>'+
+    '<div class="small" style="margin-top:10px">'+(semanas? 'Seguindo o plano, a estimativa é chegar lá em cerca de <b>'+semanas+' semanas</b>'+(def?'':' (mais rápido se a dieta tiver déficit, informe abaixo)')+'.' : 'Cadastre seus treinos de cardio para o Theo estimar o prazo.')+'</div>'+
+    '<div class="dicas" style="margin:12px 0 0"><div><span>💪</span><p><b>Manter a força enquanto seca</b>O objetivo é perder gordura sem perder músculo: não precisa bater recorde, precisa não faltar.</p></div>'+
+    '<div><span>🍗</span><p><b>Proteína em todas as refeições</b>Depois dos 50, o corpo responde melhor a proteína distribuída no dia. Siga o que sua nutricionista indicar.</p></div>'+
+    '<div><span>📏</span><p><b>Meça a cintura</b>Para definição, a fita na altura do umbigo uma vez por mês mostra mais que a balança.</p></div>'+
+    '<div><span>🦵</span><p><b>Aqueça bem</b>5 a 10 minutos de cardio leve e uma série leve antes das pesadas protegem joelhos, ombros e lombar.</p></div></div></div>';
+}
 function viewCorpo(){
   var b=bioUlt(); if(!b) return '<div class="empty"><div class="big">⚖️</div>Nenhuma bioimpedância registrada.</div><button class="btn pri full" data-act="bionova">+ Registrar bioimpedância</button>';
   var ant=bioAnt(b), cg=BIOCAMPOS[2], st=statusBio(cg,b.gord), est=estimativaSemanas(), atual=est[est.length-1];
@@ -3121,6 +3143,7 @@ function viewCorpo(){
     h+='<div class="dcard"><span class="tiny">'+c.n+'</span><b>'+(c.k==="tmb"?Math.round(v).toLocaleString("pt-BR"):fmtW(v))+'<span class="tiny"> '+c.u+'</span></b>'+
       '<span class="sub">'+(d!=null? '<span class="arrow '+bomD+'">'+(d>0?'+':'')+(c.k==="tmb"?Math.round(d):fmtW(Math.round(d*10)/10))+'</span> ' : '')+(s2?'· '+s2[0]:'')+'</span></div>'; });
   h+='</div>';
+  h+=blocoDefinicao(b);
   h+=blocoProjecao(b);
 
   /* estimativa do Theo */
@@ -3167,6 +3190,7 @@ function dicasCarga(it){
     (mt.status==="estagnado") ? "Faz um tempo que essa carga está parada. Vamos mudar o estímulo para destravar." :
     "Toda carga nova pesa no começo. Seguem ideias para chegar lá:";
   var d=[
+    {e:"🎯",t:"Definição não precisa de carga máxima",x:"Para o seu objetivo, manter a carga e fazer as repetições com controle (descida em 3 segundos, 1 segundo de contração) vale tanto quanto subir peso. Proteja as articulações: a constância é o que define."},
     {e:"⏱️",t:"Descanse mais entre as séries",x:"Para séries pesadas (6–9 reps), descanse de 2 a 3 minutos. Pouco descanso derruba as repetições da série seguinte.",a:'<button class="btn sm" data-act="dc_desc">Descansar 3 min agora</button>'},
     {e:"🎯",t:"Aceite começar no início da faixa",x:fx? "Com a carga nova, fazer "+fx[0]+" repetições já vale. Nos próximos treinos você soma 1 rep por vez até chegar a "+fx[1]+", e aí sobe a carga de novo." : "Faça menos repetições com a carga nova e vá somando 1 por treino."},
     {e:"⬇️",t:"Baixe um degrau hoje",x:"Se nem o início da faixa sai, use "+fmtW(Math.max(0,w-passo))+" kg hoje, caprichando na execução. Na próxima, tente de novo a carga cheia.",a:w? '<button class="btn sm" data-act="dc_baixa">Usar '+fmtW(Math.max(0,w-passo))+' kg agora</button>' : ''},
@@ -3261,7 +3285,7 @@ function desafios(){
     {id:"card10-"+isoOf(mes),e:"💗",t:"10 cardios no mês",d:"10 sessões de cardio em "+nomeMes,v:Math.min(cardM.length/10,1),txt:cardM.length+"/10 cardios",per:"mês"},
     {id:"elip-"+isoOf(mes),e:"🌀",t:"Maratona de cardio",d:"500 minutos de cardio em "+nomeMes,v:Math.min(minM/500,1),txt:Math.round(minM)+"/500 min",per:"mês"},
     {id:"hiit-"+isoOf(mes),e:"⚡",t:"Rei do HIIT",d:"4 cardios B ou C (intervalados) em "+nomeMes,v:Math.min(hiit/4,1),txt:hiit+"/4 intervalados",per:"mês"},
-    {id:"rec-"+isoOf(mes),e:"🏆",t:"Recordista do mês",d:"Bater 3 recordes de carga em "+nomeMes,v:Math.min(recordesEntre(mes,Date.now()+1).n/3,1),txt:recordesEntre(mes,Date.now()+1).n+"/3 recordes",per:"mês"}
+    {id:"def-"+isoOf(mes),e:"🔥",t:"Mês da definição",d:"12 treinos + 8 cardios em "+nomeMes,v:Math.min(tM/12,1)*.5+Math.min(cardM.length/8,1)*.5,txt:tM+"/12 treinos · "+cardM.length+"/8 cardios",per:"mês"}
   ];
 }
 function checaDesafios(){

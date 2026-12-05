@@ -2412,7 +2412,11 @@ window.addEventListener("beforeunload",function(){ if(DB.active) save(); });
 document.addEventListener("change",function(ev){ var el=ev.target;
   if(el && el.dataset && el.dataset.cplano!=null){ plano()[el.dataset.cplano]=el.value||null; save(); render(); return; }
   if(el && el.dataset && el.dataset.modo!=null){ mudaModo(el.dataset.modo, el.value); } });
-if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){ try{ r.update(); }catch(e){} }).catch(function(){}); });
+  var _recarregou=false; navigator.serviceWorker.addEventListener("controllerchange",function(){ if(_recarregou||DB.active||DB.cardioAtivo) return; _recarregou=true; location.reload(); });
+  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") navigator.serviceWorker.getRegistration().then(function(r){ r&&r.update(); }); });
+}
 if(typeof DB!=="undefined" && DB.cardioAtivo){ setTimeout(cpLoop,300); }
 if(!DB.cardioMeta) DB.cardioMeta=145;
 /*RENDER_INICIAL*/

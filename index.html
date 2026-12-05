@@ -545,6 +545,13 @@ a.btn{text-decoration:none}
 .marcostats div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
 .marcostats b{display:block;font-family:"Sora",sans-serif;font-size:18px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .marcostats span{font-size:10.5px;color:var(--mut);font-weight:700}
+
+.lesbox{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;color:var(--tx);background:rgba(255,181,71,.10);border:1px solid rgba(255,181,71,.35);border-radius:16px;padding:10px 12px;margin:2px 0 10px;font-size:13px;line-height:1.45}
+.lesbox.forte{background:rgba(255,107,107,.10);border-color:rgba(255,107,107,.4)}
+.lesbox b{color:var(--warn)}.lesbox.forte b{color:var(--bad)}
+.leshint{color:var(--warn);font-weight:700;margin-top:2px}
+.lesrow{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.lesrow:first-of-type{border-top:0}
+.lesrow .rchip{padding:6px 10px;font-size:12px}
 </style>
 </head>
 <body>
@@ -1465,7 +1472,7 @@ function viewSession(){
         last?"última vez "+last.sets.filter(isWork).map(function(s){ return fmtW(s.w)+"×"+num(s.r); }).join(" "):""
       ].filter(function(x){ return x; }).join(" · ")+
       '</div></div><span class="chev">'+(aberto?'▴':'▾')+'</span></button></div>';
-    h+='<div class="sets"><div class="exlinks"><button class="lnk mini howto" data-act="dica" data-n="'+esc(it.name)+'">📖 Como fazer</button>'+
+    h+='<div class="sets">'+blocoLesao(it.name)+'<div class="exlinks"><button class="lnk mini howto" data-act="dica" data-n="'+esc(it.name)+'">📖 Como fazer</button>'+
       '<button class="lnk mini howto" data-act="dicacarga" data-i="'+idx+'">💡 Não consegui esse peso</button></div>'+blocoVariacao(it, idx);
     /* barra principal: sempre visível */
     var emVolta = mt.status==="volta" || mt.status==="retomando";
@@ -1902,6 +1909,7 @@ function viewSettings(){
   var h='<div class="card"><div class="tiny">Aparência</div><div class="tema">'+
     '<button class="btn sm'+(escuro?' pri':'')+'" data-act="tema" data-v="dark">🌙 Escuro</button>'+
     '<button class="btn sm'+(!escuro?' pri':'')+'" data-act="tema" data-v="light">☀️ Claro</button></div></div>';
+  h+=blocoAjusteLesoes();
   h+='<div class="tiny" style="margin:14px 0 8px">Meus treinos</div>';
   DB.plans.forEach(function(p){
     h+='<div class="card tight"><div class="flex">'+
@@ -2060,6 +2068,8 @@ document.addEventListener("click",function(ev){
   if(act==="calmes"){ if(+b.dataset.v>Date.now()) return; state.calMes=+b.dataset.v; render(); return; }
   if(act==="verexevo"){ go("evolucao","exevo",b.dataset.n); return; }
   if(act==="evfil"){ state.evFiltro=b.dataset.v; render(); return; }
+  if(act==="lesdica"){ abreLesDica(b.dataset.n); return; }
+  if(act==="lesset"){ DB.lesoes=DB.lesoes||{}; DB.lesoes[b.dataset.k]=+b.dataset.v; save(); render(); return; }
   if(act==="dicacarga"){ abreDicasCarga(i); return; }
   if(act==="dc_desc"){ var sh1=$("#sheet"); if(sh1) sh1.className=""; tmrStart(180); toast("Descanso de 3 min"); return; }
   if(act==="dc_baixa"){ var itb=DB.active && DB.active.items[state.dcIdx]; if(!itb) return; var fs=itb.sets.filter(function(x){ return (x.tipo||"F")==="F"; });
@@ -2339,7 +2349,7 @@ function aplicaBackupTexto(txt){
     if(!confirm("Importar este backup? Os dados atuais deste aparelho serão substituídos.")) return;
     DB={version:4,plans:data.plans||[],sessions:data.sessions||[],active:data.active||null,
       medidas:data.medidas||[],ajustes:data.ajustes||[],metas:data.metas||[],cardio:data.cardio||[],
-      modos:data.modos||{},histImport:data.histImport||"2026-12-03",cardioMeta:data.cardioMeta||DB.cardioMeta,protocolos:data.protocolos||DB.protocolos,
+      modos:data.modos||{},histImport:data.histImport||"2026-12-03",cardioMeta:data.cardioMeta||DB.cardioMeta,protocolos:data.protocolos||DB.protocolos,lesoes:data.lesoes||DB.lesoes||{},
       cardioPlano:data.cardioPlano||DB.cardioPlano,bio:data.bio||DB.bio,desafiosOk:data.desafiosOk||{},deficit:data.deficit||0};
     save(); go("treinar","home"); toast("Backup importado");
   }catch(e){ alert("Não consegui ler este backup. Use um backup exportado pelo próprio app."); }
@@ -2640,7 +2650,7 @@ function viewPreview(planId){
       (lo? '<div class="small muted" style="margin-top:8px">Última vez ('+fmtShort(lo.date)+'): '+lo.sets.filter(isWork).map(function(x){ return fmtW(x.w)+'×'+num(x.r); }).join('  ')+'</div>' : '')+
       (e.obs? '<div class="obs" style="padding:6px 0 0">'+esc(e.obs)+'</div>' : '')+
       '<button class="lnk mini howto" style="padding:8px 0 0" data-act="dica" data-n="'+esc(e.name)+'">📖 Como fazer</button>'+
-      (sg? '<div class="small varhint" style="margin-top:6px">💡 Variação possível: '+esc(sg[0])+' — '+esc(sg[1])+'</div>' : '')+
+      (sg? '<div class="small varhint" style="margin-top:6px">💡 Variação possível: '+esc(sg[0])+' — '+esc(sg[1])+'</div>' : '')+blocoLesao(e.name)+
       '</div>';
   });
   h+='<button class="btn pri full" style="padding:16px;margin-top:4px" data-act="start" data-id="'+plan.id+'">Começar este treino</button>';
@@ -2713,6 +2723,8 @@ function viewCheckin(planId){
     q.o.forEach(function(o){ h+='<button class="ckop'+(c[q.k]===o[0]?' on':'')+'" data-act="ck" data-k="'+q.k+'" data-v="'+o[0]+'"><span>'+o[2]+'</span>'+o[1]+'</button>'; });
     h+='</div></div>';
   });
+  var exL=(plan.exercises||[]).filter(function(e){ return alertaLesao(e.name); });
+  if(exL.length) h+='<div class="lesbox" style="cursor:default"><span>⚠️</span><span class="grow"><b>'+exL.length+' exercício'+(exL.length>1?'s':'')+' de hoje pega'+(exL.length>1?'m':'')+' nos pontos de dor.</b> Eles estão marcados abaixo. Aqueça bem, use carga moderada e pare se doer.</span></div>';
   h+='<div class="secao">Seu plano de hoje</div>';
   if(aj.titulo) h+='<div class="ckbanner"><b>'+esc(aj.titulo)+'</b> '+esc(aj.resumo)+'</div>';
   h+='<div class="card plano">';
@@ -2722,7 +2734,7 @@ function viewCheckin(planId){
     var sgc=sugestaoDoDia(e.name);
     h+='<div class="pli"><div class="grow"><b>'+esc(e.name)+'</b><div class="small muted">'+nF+' séries de '+esc(e.reps||"")+
       (ch && ch.motivo!=="mesma do último treino" ? ' · '+ch.motivo : '')+'</div>'+
-      (sgc? '<div class="small varhint">💡 ou '+esc(sgc[0])+'</div>' : '')+'</div>';
+      (sgc? '<div class="small varhint">💡 ou '+esc(sgc[0])+'</div>' : '')+(alertaLesao(e.name)? '<div class="small leshint">⚠️ cuidado: '+esc(nomesHits(alertaLesao(e.name)))+'</div>' : '')+'</div>';
     if(ch){ var dif=ch.hoje-ch.antes;
       h+='<div class="plw"><b>'+fmtW(ch.hoje)+'<span> '+unid(e.name)+'</span></b>'+
         (Math.abs(dif)>0.01 ? '<div class="small '+(dif<0?'muted':'up-t')+'">antes '+fmtW(ch.antes)+' kg</div>' : '<div class="small muted">igual</div>')+'</div>';
@@ -3209,6 +3221,67 @@ function checaRepsBaixas(i,s){
     if(!st||!fx||(st.tipo||"F")!=="F") return; var r=num(st.r); if(r>0 && r<fx[0]){
       DB.active._dcAvisos=DB.active._dcAvisos||{}; if(DB.active._dcAvisos[it.name]) return; DB.active._dcAvisos[it.name]=1;
       jsay("Ficou pesado no "+it.name+"? Descanse 2–3 min antes da próxima série. Toque em 💡 \"Não consegui esse peso\" no exercício que eu te dou mais ideias.",false,9000); } },1500);
+}
+
+/* ============================ DORES E LESÕES ============================ */
+var PONTOS=[["cotovelo_e","Cotovelo esquerdo"],["cotovelo_d","Cotovelo direito"],["ombro_e","Ombro esquerdo"],["ombro_d","Ombro direito"],
+  ["punho","Punhos"],["lombar","Lombar"],["joelho","Joelhos"]];
+/* quanto cada exercício exige de cada região: 2 = muito, 1 = moderado */
+var EXIGE=[
+ [/rosca inversa/,{cotovelo:2}],[/rosca martelo|rosca alternada|rosca direta|rosca scott|rosca/,{cotovelo:2}],
+ [/tr[ií]ceps franc|tr[ií]ceps testa|franc[eê]s/,{cotovelo:2,ombro:1}],[/tr[ií]ceps/,{cotovelo:2}],
+ [/remada alta/,{ombro:2,cotovelo:1,punho:1}],
+ [/desenvolvimento|arnold/,{ombro:2,cotovelo:1}],[/eleva[cç][aã]o lateral|eleva[cç][aã]o frontal/,{ombro:2}],
+ [/supino/,{ombro:2,cotovelo:1,punho:1}],[/crucifixo inverso|crucifixo invertido/,{ombro:1,cotovelo:1}],
+ [/crucifixo|crossover|peck deck|voador/,{ombro:2,cotovelo:1}],[/pullover/,{ombro:2,cotovelo:1}],
+ [/puxada|puxador|pulldown|barra fixa/,{cotovelo:1,ombro:1}],[/remada/,{cotovelo:1,ombro:1}],
+ [/russian twist/,{lombar:1}],[/stiff|rdl|terra|good morning/,{lombar:2}],[/agachamento|hack|leg press|búlgaro|bulgaro|afundo|passada/,{joelho:2,lombar:1}],
+ [/extensora/,{joelho:2}],[/flexora/,{joelho:1}],[/prancha/,{ombro:1,lombar:1}],[/crunch|abdominal/,{lombar:1}]
+];
+var CUIDADO={
+ cotovelo:["Prefira a pegada neutra (palmas uma para a outra) sempre que der.","Não trave o cotovelo no fim do movimento e não dê tranco.","Punho reto, sem dobrar para trás. Segurar a barra ou o halter com força excessiva piora a epicondilite: segure firme, mas sem esmagar.","Carga moderada e mais repetições; se doer acima de 3 de 0 a 10, pule ou troque o exercício."],
+ ombro:["Amplitude confortável: no supino e no crucifixo, não desça além da linha do ombro.","Na elevação lateral, suba só até a altura do ombro, com o polegar levemente para cima.","Escápulas firmes e para baixo; nada de encolher os ombros.","Se aparecer dor aguda ou pontada, pare o exercício."],
+ punho:["Mantenha o punho alinhado com o antebraço.","Uma munhequeira pode ajudar."],
+ lombar:["Abdômen contraído e coluna neutra o tempo todo.","Diminua a amplitude se sentir a lombar puxar."],
+ joelho:["Joelho acompanhando a ponta do pé, sem cair para dentro.","Amplitude sem dor; aqueça bem antes."]
+};
+function lesoes(){ return DB.lesoes||{}; }
+function temLesao(){ var l=lesoes(); return Object.keys(l).some(function(k){ return l[k]>0; }); }
+function alertaLesao(nome){
+  var n=String(nome||"").toLowerCase(), ex=null; for(var i=0;i<EXIGE.length;i++) if(EXIGE[i][0].test(n)){ ex=EXIGE[i][1]; break; }
+  if(!ex) return null; var l=lesoes(), hits=[], nivel=0;
+  PONTOS.forEach(function(p){ var reg=p[0].split("_")[0], dor=l[p[0]]||0; if(dor>0 && ex[reg]){ hits.push({k:p[0],reg:reg,nome:p[1],dor:dor,ex:ex[reg]}); nivel=Math.max(nivel,dor*ex[reg]); } });
+  if(!hits.length) return null;
+  hits.sort(function(a,b){ return b.dor*b.ex-a.dor*a.ex; });
+  return {hits:hits,nivel:nivel,regs:hits.map(function(h){ return h.reg; }).filter(function(v,i,a){ return a.indexOf(v)===i; })};
+}
+function nomesHits(al){
+  var REG={cotovelo:["cotovelo","cotovelos"],ombro:["ombro","ombros"],punho:["punhos","punhos"],lombar:["lombar","lombar"],joelho:["joelhos","joelhos"]}, out=[];
+  al.regs.forEach(function(r){ var hs=al.hits.filter(function(h){ return h.reg===r; });
+    if(hs.length>1){ var forte=hs.filter(function(h){ return h.dor===2; }); out.push(REG[r][1]+(forte.length===1?" (principalmente o "+(forte[0].k.slice(-1)==="e"?"esquerdo":"direito")+")":"")); }
+    else if(hs[0].k.indexOf("_")>0) out.push(REG[r][0]+" "+(hs[0].k.slice(-1)==="e"?"esquerdo":"direito"));
+    else out.push(REG[r][1]); });
+  return out.join(" e ");
+}
+function blocoLesao(nome){
+  var al=alertaLesao(nome); if(!al) return "";
+  return '<button class="lesbox'+(al.nivel>=4?' forte':'')+'" data-act="lesdica" data-n="'+esc(nome)+'"><span>⚠️</span><span class="grow"><b>Atenção:</b> esse exercício '+(al.nivel>=4?'exige bastante':'exige')+' do <b>'+esc(nomesHits(al))+'</b>, onde você tem dor. Vá com cuidado.</span><span class="chev">›</span></button>';
+}
+function abreLesDica(nome){
+  var al=alertaLesao(nome); if(!al) return; var sg=variacoesDe(nome).filter(function(v){ var a2=alertaLesao(v[0]); return !a2||a2.nivel<al.nivel; })[0];
+  var h='<div class="sheetbg" data-act="fechasheet"></div><div class="sheet tall"><div class="between"><div class="flex"><div class="sjuju">'+jujuSVG("tchau")+'</div><div><div class="tiny">Juju · cuidado com a lesão</div><h3>'+esc(nome)+'</h3></div></div>'+
+    '<button class="jx" style="position:static" data-act="fechasheet" aria-label="Fechar">×</button></div>'+
+    '<p class="small" style="margin:10px 0 4px;line-height:1.5">Esse exercício '+(al.nivel>=4?'exige bastante':'exige')+' do <b>'+esc(nomesHits(al))+'</b>. Dá para fazer com cuidado:</p><div class="dicas">';
+  al.regs.forEach(function(r){ (CUIDADO[r]||[]).forEach(function(t){ h+='<div><span>'+(r==="cotovelo"?"💪":r==="ombro"?"🫱":"⚠️")+'</span><p>'+esc(t)+'</p></div>'; }); });
+  if(sg) h+='<div><span>🔁</span><p><b>Alternativa mais tranquila</b>'+esc(sg[0])+' — '+esc(sg[1])+'</p></div>';
+  h+='</div><p class="note">Essas dicas não substituem a orientação do seu médico ou fisioterapeuta. Dor forte, que piora ou não passa: pare e procure avaliação.</p></div>';
+  var el=$("#sheet"); if(!el){ el=document.createElement("div"); el.id="sheet"; document.body.appendChild(el); } el.innerHTML=h; el.className="on";
+}
+function blocoAjusteLesoes(){
+  var l=lesoes(), h='<div class="card"><div class="tiny">Dores e lesões</div><p class="small muted" style="margin:6px 0 10px">Marque onde você tem dor. O app avisa nos exercícios que forçam esses pontos. Fica salvo só neste aparelho.</p>';
+  PONTOS.forEach(function(p){ var v=l[p[0]]||0;
+    h+='<div class="lesrow"><span class="grow">'+p[1]+'</span>'+[["0","Nada"],["1","Leve"],["2","Forte"]].map(function(o){ return '<button class="rchip'+(String(v)===o[0]?' on':'')+'" data-act="lesset" data-k="'+p[0]+'" data-v="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>'; });
+  return h+'</div>';
 }
 /* ============================ DICAS DE EXECUÇÃO ============================ */
 var DICAS=[

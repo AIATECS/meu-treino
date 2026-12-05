@@ -515,6 +515,36 @@ a.btn{text-decoration:none}
 .projgrid b{display:block;font-family:"Sora",sans-serif;font-size:18px;margin:3px 0;color:var(--tx)}
 .projgrid em{display:block;font-style:normal;font-size:10px;color:var(--mut);line-height:1.2}
 .defrow{display:flex;align-items:center;gap:10px;margin-top:12px}.defrow .txt{width:90px;flex:none;text-align:center;font-weight:700}
+
+.histfil button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:52px;padding:8px 10px}
+.histfil b{font-family:"Sora",sans-serif;font-size:17px}.histfil small{font-size:10px;font-weight:700;opacity:.8}
+.hplan{display:flex;align-items:center;gap:12px;background:var(--grad);color:#fff;border-radius:24px;padding:16px;margin-bottom:12px;box-shadow:var(--glow)}
+.hplan .badge{background:rgba(255,255,255,.22);box-shadow:none;width:50px;height:50px;font-size:21px}
+.hplan h2{font-size:21px}.hplan .hpgo{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+.evohero{min-height:150px}
+.antes{padding:4px 14px}
+.anthead{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut2);padding:10px 0 6px}
+.antrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--tx);padding:12px 0;border-top:1px solid var(--line)}
+.antrow b{font-size:14.5px}
+.antv{font-family:"Sora",sans-serif;font-size:15px;white-space:nowrap;text-align:right}.antv small{font-size:10px;color:var(--mut)}
+.antd{flex:none;min-width:62px;text-align:center;font-size:12px;font-weight:800;border-radius:10px;padding:5px 6px}
+.antd.good{background:rgba(61,220,151,.14);color:var(--ok)}.antd.bad{background:rgba(255,107,107,.13);color:var(--bad)}.antd.zero{background:var(--card2);color:var(--mut)}
+
+.exlinks{display:flex;gap:16px;flex-wrap:wrap}
+.sheet.tall{max-height:86vh;overflow-y:auto}
+.sjuju{width:52px;height:64px;flex:none}.sjuju svg{width:100%;height:100%;overflow:visible}
+.dca{display:block;margin-top:8px}
+.aftc{margin-bottom:14px}.aftc .sjuju{width:60px;height:74px}
+
+.marco{border-color:rgba(255,79,139,.3);background:linear-gradient(160deg,rgba(255,79,139,.12),rgba(168,107,255,.10)),var(--card)}
+.marcoart{display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.marcoart>div{flex:1;text-align:center}.marcoart b{display:block;font-family:"Sora",sans-serif;font-size:14px;margin-top:4px}.marcoart span{font-size:11.5px;color:var(--mut);font-weight:700}
+.mfig{height:190px}.mfig svg{height:100%;width:auto;overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+.marrow{flex:none!important;font-size:26px;color:var(--acc);align-self:center;font-weight:800}
+.marcostats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.marcostats div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.marcostats b{display:block;font-family:"Sora",sans-serif;font-size:18px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.marcostats span{font-size:10.5px;color:var(--mut);font-weight:700}
 </style>
 </head>
 <body>
@@ -1435,7 +1465,8 @@ function viewSession(){
         last?"última vez "+last.sets.filter(isWork).map(function(s){ return fmtW(s.w)+"×"+num(s.r); }).join(" "):""
       ].filter(function(x){ return x; }).join(" · ")+
       '</div></div><span class="chev">'+(aberto?'▴':'▾')+'</span></button></div>';
-    h+='<div class="sets"><button class="lnk mini howto" data-act="dica" data-n="'+esc(it.name)+'">📖 Como fazer</button>'+blocoVariacao(it, idx);
+    h+='<div class="sets"><div class="exlinks"><button class="lnk mini howto" data-act="dica" data-n="'+esc(it.name)+'">📖 Como fazer</button>'+
+      '<button class="lnk mini howto" data-act="dicacarga" data-i="'+idx+'">💡 Não consegui esse peso</button></div>'+blocoVariacao(it, idx);
     /* barra principal: sempre visível */
     var emVolta = mt.status==="volta" || mt.status==="retomando";
     if(pg && pg.pctReps!=null && !emVolta){
@@ -1527,43 +1558,35 @@ function blocoMotor(mt, idx, nome){
 }
 
 /* ---------- HISTÓRICO ---------- */
+function sessoesDoPlano(p){ return DB.sessions.filter(function(s){ return s.planId===p.id || (!s.planId && s.planName===p.name) || s.planName===p.name; }).sort(function(a,b){ return b.date-a.date; }); }
 function viewHistory(){
-  var hoje=new Date(), m=state.calMes!=null? state.calMes : new Date(hoje.getFullYear(),hoje.getMonth(),1).getTime();
-  var d0=new Date(m), ano=d0.getFullYear(), mes=d0.getMonth(), dias=new Date(ano,mes+1,0).getDate(), off=(d0.getDay()+6)%7;
-  var porDia={}, cardDia={};
-  DB.sessions.forEach(function(s){ var k=isoOf(s.date); (porDia[k]=porDia[k]||[]).push(s); });
-  (DB.cardio||[]).forEach(function(c){ var k=isoOf(c.date); (cardDia[k]=cardDia[k]||[]).push(c); });
-  var ini=m, fim=new Date(ano,mes+1,1).getTime();
-  var nT=DB.sessions.filter(function(s){ return s.date>=ini&&s.date<fim; }).length, cM=(DB.cardio||[]).filter(function(c){ return c.date>=ini&&c.date<fim; });
-  var minC=cM.reduce(function(a,c){ return a+num(c.min); },0), diasAt={};
-  DB.sessions.concat(DB.cardio||[]).forEach(function(x){ if(x.date>=ini&&x.date<fim) diasAt[isoOf(x.date)]=1; });
-  var nomeMes=d0.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
-  var h='<div class="card calcard"><div class="calnav"><button class="btn sm" data-act="calmes" data-v="'+new Date(ano,mes-1,1).getTime()+'">‹</button>'+
-    '<b>'+nomeMes.charAt(0).toUpperCase()+nomeMes.slice(1)+'</b><button class="btn sm" data-act="calmes" data-v="'+new Date(ano,mes+1,1).getTime()+'"'+(fim>Date.now()?' disabled':'')+'>›</button></div>'+
-    '<div class="calgrid">'+["S","T","Q","Q","S","S","D"].map(function(x){ return '<span class="cw">'+x+'</span>'; }).join('');
-  for(var i=0;i<off;i++) h+='<span></span>';
-  for(var d=1;d<=dias;d++){ var k=isoOf(new Date(ano,mes,d,12).getTime()), ss=porDia[k], cc=cardDia[k], hj=k===isoOf(Date.now());
-    var cls='cd'+(ss?' tr':'')+(hj?' hj':'');
-    h+= ss? '<button class="'+cls+'" data-act="open" data-id="'+ss[0].id+'"><b>'+esc(initials(ss[0].planName))+'</b><small>'+d+'</small>'+(cc?'<i></i>':'')+'</button>'
-          : '<span class="'+cls+(cc?' so':'')+'"><small>'+d+'</small>'+(cc?'<i></i>':'')+'</span>'; }
-  h+='</div><div class="callg"><span><i class="lg1"></i>musculação</span><span><i class="lg2"></i>cardio</span></div>'+
-    '<div class="hstats"><div><b>'+nT+'</b><span>treinos</span></div><div><b>'+Math.round(minC)+'</b><span>min de cardio</span></div><div><b>'+Object.keys(diasAt).length+'</b><span>dias ativos</span></div></div></div>';
-  /* lista agrupada por semana */
-  var itens=DB.sessions.map(function(s){ return {t:"s",date:s.date,o:s}; }).concat((DB.cardio||[]).map(function(c){ return {t:"c",date:c.date,o:c}; }))
-    .filter(function(x){ return x.date>=ini&&x.date<fim; }).sort(function(a,b){ return b.date-a.date; });
-  if(!itens.length) return h+'<div class="empty"><div class="big">🗓️</div>Nada registrado neste mês.</div>';
-  var sem=null, DS=["dom","seg","ter","qua","qui","sex","sáb"];
-  itens.forEach(function(x){ var w=inicioSemana(x.date);
-    if(w!==sem){ sem=w; var nt=itens.filter(function(y){ return y.t==="s"&&inicioSemana(y.date)===w; }).length, nc=itens.filter(function(y){ return y.t==="c"&&inicioSemana(y.date)===w; });
-      h+='<div class="secao between"><span>Semana de '+fmtShort(w)+'</span><span style="letter-spacing:0;text-transform:none">'+nt+' treino'+(nt===1?'':'s')+(nc.length?' · '+Math.round(nc.reduce(function(a,c){ return a+num(c.min); },0))+' min cardio':'')+'</span></div>'; }
-    var dd=new Date(x.date), dia='<div class="hdia"><small>'+DS[dd.getDay()]+'</small><b>'+dd.getDate()+'</b></div>';
-    if(x.t==="s"){ var s=x.o, nm=String(s.planName||"Treino").split(/\s+[–-]\s+/);
-      h+='<button class="hitem" data-act="open" data-id="'+s.id+'">'+dia+'<div class="badge">'+esc(initials(s.planName))+'</div><div class="grow"><b>'+esc(nm[1]||nm[0])+'</b>'+
-        '<div class="hchips"><span>'+(s.items||[]).length+' exerc.</span><span>'+sessionSetCount(s)+' séries</span><span>'+(Math.round(sessionVolume(s)/100)/10)+' t</span>'+(s.duration?'<span>'+dur(s.duration)+'</span>':'')+'</div></div><span class="chev">›</span></button>'; }
-    else { var c=x.o, t=tipoC(c.tipo);
-      h+='<button class="hitem hc" data-act="cedit" data-id="'+c.id+'">'+dia+'<div class="badge bc">'+t.e+'</div><div class="grow"><b>'+esc(c.proto?'Cardio '+c.proto:t.n)+'</b>'+
-        '<div class="hchips"><span>'+fmtMin(c.min)+'</span>'+(c.int?'<span>'+c.int+'</span>':'')+(c.kcal?'<span>'+c.kcal+' kcal</span>':'')+(c.fc?'<span>'+c.fc+' bpm</span>':'')+'</div></div><span class="chev">›</span></button>'; }
-  });
+  var pt=proximoTreino(), sel=state.histSel || (DB.sessions[0] && DB.sessions[0].planId) || (DB.plans[0]&&DB.plans[0].id);
+  var h='<div class="evfil histfil">'+DB.plans.map(function(p){ var n=sessoesDoPlano(p).length;
+      return '<button class="'+(sel===p.id?'on':'')+'" data-act="histsel" data-v="'+p.id+'"><b>'+esc(initials(p.name))+'</b><small>'+n+'×</small></button>'; }).join('')+
+    '<button class="'+(sel==="cardio"?'on':'')+'" data-act="histsel" data-v="cardio"><b>💗</b><small>cardio</small></button></div>';
+  var DS=["dom","seg","ter","qua","qui","sex","sáb"];
+  function dia(t){ var d=new Date(t); return '<div class="hdia"><small>'+DS[d.getDay()]+'</small><b>'+d.getDate()+'</b><small>'+["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][d.getMonth()]+'</small></div>'; }
+  if(sel==="cardio"){
+    var cc=(DB.cardio||[]).slice().sort(function(a,b){ return b.date-a.date; });
+    var tot=cc.reduce(function(a,c){ return a+num(c.min); },0);
+    h+='<div class="hplan"><div class="badge bc">💗</div><div class="grow"><h2>Cardio</h2><div class="small" style="opacity:.85">'+cc.length+' sessões · '+fmtMin(tot)+' no total</div></div></div>';
+    if(!cc.length) return h+'<div class="empty"><div class="big">💗</div>Nenhum cardio registrado ainda.</div>';
+    cc.forEach(function(c){ var t=tipoC(c.tipo);
+      h+='<button class="hitem" data-act="cedit" data-id="'+c.id+'">'+dia(c.date)+'<div class="grow"><b>'+esc(c.proto?'Cardio '+c.proto+' · '+t.n:t.n)+'</b>'+
+        '<div class="hchips"><span>'+fmtMin(c.min)+'</span>'+(c.int?'<span>'+c.int+'</span>':'')+(c.kcal?'<span>'+c.kcal+' kcal</span>':'')+(c.fc?'<span>'+c.fc+' bpm</span>':'')+'</div></div><span class="chev">›</span></button>'; });
+    return h;
+  }
+  var p=DB.plans.filter(function(x){ return x.id===sel; })[0]; if(!p) return h;
+  var ss=sessoesDoPlano(p), nm=String(p.name).split(/\s+[–-]\s+/);
+  h+='<div class="hplan"><div class="badge">'+esc(initials(p.name))+'</div><div class="grow"><h2>'+esc(nm[1]||nm[0])+'</h2>'+
+    '<div class="small" style="opacity:.88">'+(ss.length? 'Feito '+ss.length+' vez'+(ss.length>1?'es':'')+' · último em '+fmtShort(ss[0].date) : 'Ainda não registrado')+'</div></div>'+
+    '<button class="btn sm hpgo" data-act="preview" data-id="'+p.id+'">Ver ficha</button></div>';
+  if(!ss.length) return h+'<div class="empty"><div class="big">🏋️‍♀️</div>Você ainda não fez este treino.</div>';
+  ss.forEach(function(s,i){ var ant=ss[i+1], v=sessionVolume(s), dv=ant? v-sessionVolume(ant) : 0;
+    h+='<button class="hitem" data-act="open" data-id="'+s.id+'">'+dia(s.date)+'<div class="grow">'+
+      '<div class="hchips" style="margin-top:0"><span>'+sessionSetCount(s)+' séries</span><span>'+(Math.round(v/100)/10).toString().replace(".",",")+' t</span>'+(s.duration?'<span>'+dur(s.duration)+'</span>':'')+'</div>'+
+      (ant? '<div class="small" style="margin-top:6px">'+(Math.abs(dv)<50? '<span class="arrow zero">= parecido com o anterior</span>' : '<span class="arrow '+(dv>0?'good':'bad')+'">'+(dv>0?'▲ ':'▼ ')+(Math.round(Math.abs(dv)/10)*10).toLocaleString("pt-BR")+' kg '+(dv>0?'a mais':'a menos')+'</span> <span class="muted">que o anterior</span>')+'</div>' : '<div class="small muted" style="margin-top:6px">primeiro registro</div>')+
+      '</div><span class="chev">›</span></button>'; });
   return h;
 }
 function viewDetail(id){
@@ -1571,10 +1594,15 @@ function viewDetail(id){
   if(!s) return '<div class="empty">Treino não encontrado.</div>';
   var h='';
   if(state.festa===id){
+    var phj=protoHoje(), jaFez=phj && (DB.cardio||[]).some(function(c){ return c.proto===phj.id && isoOf(c.date)===isoOf(Date.now()); });
+    if(phj && !jaFez && !state.semCardioHoje){ var sgH=expande(phj,1,semanaRetorno() && !state.semRet);
+      h+='<div class="card chcard aftc"><div class="flex"><div class="sjuju">'+jujuSVG("energia")+'</div><div class="grow"><div class="tiny">Agora é o cardio de hoje</div>'+
+        '<h3 style="font-size:19px;margin-top:2px">Cardio '+phj.id+' — '+esc(phj.nome)+'</h3><div class="small muted">'+equipNome(phj.equip)+' · '+Math.round(durTotal(sgH)/60)+' min · '+phj.int+'</div></div></div>'+
+        barraSegs(sgH)+'<button class="btn pri full" style="margin-top:10px;padding:16px;font-size:16px" data-act="cpgo" data-id="'+phj.id+'" data-e="1">▶ Começar Cardio '+phj.id+'</button>'+
+        '<div class="row-btns" style="margin-top:8px"><button class="btn sm" data-act="cpgo" data-id="'+phj.id+'" data-e="0.6">Versão curta</button><button class="btn sm" data-act="semcardio">Hoje não</button></div></div>'; }
     h+='<div class="hero festa">'+decor()+'<div class="hjtxt"><div class="hi">Treino concluído</div><h2>Mandou <em>muito bem!</em></h2>'+
       '<div class="frase">'+sessionSetCount(s)+' séries · '+Math.round(sessionVolume(s)).toLocaleString("pt-BR")+' kg levantados hoje. Agora é água, comida boa e descanso.</div></div>'+
       '<div class="hjart">'+jujuSVG("trofeu")+'</div></div>';
-    if(protoHoje()) h+='<button class="btn pri full" style="margin-bottom:12px;padding:15px" data-act="cpgo" data-id="'+protoHoje().id+'" data-e="1">▶ Agora o Cardio '+protoHoje().id+' — '+esc(protoHoje().nome)+'</button>';
   }
   var nm=String(s.planName||"Treino").split(/\s+[–-]\s+/), recs=0;
   (s.items||[]).forEach(function(it){ var h2=historyOf(it.name), antes=0, agora=0;
@@ -1636,26 +1664,24 @@ function spark(pts){ if(pts.length<2) return '<svg class="spark" viewBox="0 0 80
 function viewProgress(){
   var names=allExerciseNames();
   if(!names.length) return '<div class="empty"><div class="big">📈</div><h3>Sem dados ainda</h3></div>';
-  var h='<button class="relteaser" data-act="relatorio"><span class="re">📊</span><div class="grow"><b>Relatório da semana</b><div class="small muted">Resumo com a Juju, dá para salvar como imagem</div></div><span class="chev">›</span></button>';
-  var subindo=0, total=0, ganhoPct=[];
-  names.forEach(function(n){ var sc=serieCarga(n); if(sc.length>=2){ total++; var g=sc[sc.length-1].y-sc[0].y; if(g>0) subindo++; if(sc[0].y) ganhoPct.push(g/sc[0].y*100); } });
-  var media=ganhoPct.length? Math.round(ganhoPct.reduce(function(a,b){ return a+b; },0)/ganhoPct.length) : 0;
-  h+='<div class="evtiles"><button class="evt" data-act="irrecordes"><b>'+eventosPR().length+'</b><span>recordes batidos ›</span></button>'+
-    '<div class="evt"><b>'+subindo+'<small>/'+total+'</small></b><span>exercícios com carga maior que no início</span></div>'+
-    '<div class="evt"><b>'+(media>0?'+':'')+media+'<small>%</small></b><span>de carga, em média</span></div></div>';
-  var al=alertas();
-  if(al.length){ h+='<div class="secao">Pontos de atenção</div>';
-    al.slice(0,4).forEach(function(a){ h+='<button class="hitem atn" data-act="verexevo" data-n="'+esc(a.name)+'"><span class="re">'+(a.d.status==="subir"?'⬆️':'⏸️')+'</span><div class="grow"><b>'+esc(a.name)+'</b><div class="small muted">'+(a.d.status==="subir"?'Pronta para subir a carga':'Carga parada há um tempo')+'</div></div><span class="chev">›</span></button>'; }); }
-  /* exercícios por treino */
   var filtro=state.evFiltro||"todos";
-  h+='<div class="secao">Seus exercícios</div><div class="evfil"><button class="'+(filtro==="todos"?'on':'')+'" data-act="evfil" data-v="todos">Todos</button>'+
-    DB.plans.map(function(p){ return '<button class="'+(filtro===p.id?'on':'')+'" data-act="evfil" data-v="'+p.id+'">'+esc(initials(p.name))+'</button>'; }).join('')+'</div>';
   var lista=filtro==="todos"? names : ((DB.plans.filter(function(p){ return p.id===filtro; })[0]||{exercises:[]}).exercises.map(function(e){ return e.name; }));
-  lista.forEach(function(n){ var sc=serieCarga(n), mt=motor(n,faixaDe(n)); if(!sc.length) return;
-    var ult=sc[sc.length-1].y, dif=ult-sc[0].y;
-    h+='<button class="evrow" data-act="verexevo" data-n="'+esc(n)+'"><div class="grow"><b>'+esc(n)+'</b><div class="small muted">'+sc.length+' treinos · '+
-      (dif? '<span class="arrow '+(dif>0?'good':'bad')+'">'+(dif>0?'+':'')+fmtW(dif)+' kg</span> desde '+fmtShort(sc[0].x) : 'igual desde '+fmtShort(sc[0].x))+'</div></div>'+
-      spark(sc.slice(-10))+'<div class="evw"><b>'+fmtW(ult)+'</b><span>'+unid(n)+'</span></div></button>'; });
+  var rows=[], sub=0, igu=0, cai=0, ini=null;
+  lista.forEach(function(n){ var sc=serieCarga(n); if(!sc.length) return; var a=sc[0], z=sc[sc.length-1], d=Math.round((z.y-a.y)*10)/10;
+    if(!ini||a.x<ini) ini=a.x; if(sc.length<2) return; if(d>0) sub++; else if(d<0) cai++; else igu++; rows.push({n:n,a:a,z:z,d:d,k:sc.length}); });
+  rows.sort(function(x,y){ return y.d-x.d; });
+  var h='<div class="hero hj evohero">'+decor()+'<div class="hjtxt"><div class="hi">Desde '+(ini?fmtShort(ini):'o começo')+'</div><h2>'+(sub>=cai? 'Você está <em>mais forte!</em>' : 'Bora <em>recuperar!</em>')+'</h2>'+
+    '<div class="frase"><b style="color:var(--ok)">▲ '+sub+' subiram</b> · <b style="color:var(--mut)">= '+igu+' iguais</b> · <b style="color:var(--bad)">▼ '+cai+' caíram</b></div></div><div class="hjart">'+jujuSVG(sub>=cai?"biceps":"tchau")+'</div></div>';
+  h+='<div class="evfil"><button class="'+(filtro==="todos"?'on':'')+'" data-act="evfil" data-v="todos">Todos</button>'+
+    DB.plans.map(function(p){ return '<button class="'+(filtro===p.id?'on':'')+'" data-act="evfil" data-v="'+p.id+'">'+esc(initials(p.name))+'</button>'; }).join('')+'</div>';
+  h+='<div class="card antes"><div class="anthead"><span>Exercício</span><span>Antes → Agora</span></div>';
+  rows.forEach(function(r){ var cls=r.d>0?'good':r.d<0?'bad':'zero';
+    h+='<button class="antrow" data-act="verexevo" data-n="'+esc(r.n)+'"><div class="grow"><b>'+esc(r.n)+'</b><div class="small muted">'+fmtShort(r.a.x)+' → '+fmtShort(r.z.x)+'</div></div>'+
+      '<div class="antv"><span class="muted">'+fmtW(r.a.y)+'</span> → <b>'+fmtW(r.z.y)+'</b> <small>'+unid(r.n)+'</small></div>'+
+      '<span class="antd '+cls+'">'+(r.d>0?'▲ +'+fmtW(r.d):r.d<0?'▼ '+fmtW(r.d):'= igual')+'</span></button>'; });
+  h+='</div><p class="note" style="text-align:center">Antes = primeira vez que você registrou · Agora = último treino. Toque num exercício para ver o gráfico.</p>';
+  h+='<button class="relteaser" data-act="irrecordes"><span class="re">🏆</span><div class="grow"><b>Recordes pessoais</b><div class="small muted">'+eventosPR().length+' recordes batidos</div></div><span class="chev">›</span></button>';
+  h+='<button class="relteaser" data-act="relatorio"><span class="re">📊</span><div class="grow"><b>Relatório da semana</b><div class="small muted">Resumo com a Juju, dá para salvar como imagem</div></div><span class="chev">›</span></button>';
   return h;
 }
 function viewExEvo(sel){
@@ -2025,10 +2051,19 @@ document.addEventListener("click",function(ev){
     DB.bio.push(e); if(e.peso){ DB.medidas.push({id:uid(),date:e.date,vals:{peso:e.peso}}); }
     save(); state.bform=null; go("corpo","home"); toast("Bioimpedância salva"); jsay("Medição nova! Agora a estimativa recomeça a partir dela. 💗",true,5000); return; }
   if(act==="bioapaga"){ if(!confirm("Apagar esta medição?")) return; DB.bio=DB.bio.filter(function(x){ return x.id!==id; }); save(); render(); return; }
+  if(act==="semcardio"){ state.semCardioHoje=true; render(); jsay("Tudo bem! Descanso também conta. Amanhã tem mais. 💗",true,4000); return; }
+  if(act==="marcoad"){ state.marcoAd=num(b.dataset.v); render(); return; }
   if(act==="projad"){ state.projAd=num(b.dataset.v); render(); return; }
+  if(act==="histsel"){ state.histSel=b.dataset.v; render(); return; }
   if(act==="calmes"){ if(+b.dataset.v>Date.now()) return; state.calMes=+b.dataset.v; render(); return; }
   if(act==="verexevo"){ go("evolucao","exevo",b.dataset.n); return; }
   if(act==="evfil"){ state.evFiltro=b.dataset.v; render(); return; }
+  if(act==="dicacarga"){ abreDicasCarga(i); return; }
+  if(act==="dc_desc"){ var sh1=$("#sheet"); if(sh1) sh1.className=""; tmrStart(180); toast("Descanso de 3 min"); return; }
+  if(act==="dc_baixa"){ var itb=DB.active && DB.active.items[state.dcIdx]; if(!itb) return; var fs=itb.sets.filter(function(x){ return (x.tipo||"F")==="F"; });
+    var w0=fs.length? num(fs[0].w):0, nw=Math.max(0,Math.round((w0-passoDe(w0))*10)/10);
+    itb.sets.forEach(function(x){ if((x.tipo||"F")==="F" && !(num(x.r)>0)) x.w=nw; }); save(); var sh2=$("#sheet"); if(sh2) sh2.className=""; render();
+    toast("Séries restantes com "+fmtW(nw)+" kg"); jsay("Boa decisão! Execução perfeita com "+fmtW(nw)+" kg vale mais que roubar na carga. Na próxima a gente tenta de novo. 💪",true,6000); return; }
   if(act==="dica"){ abreDica(b.dataset.n); return; }
   if(act==="fechasheet"){ var sh=$("#sheet"); if(sh) sh.className=""; return; }
   if(act==="vaidesafios"){ go("treinar","desafios"); return; }
@@ -2253,6 +2288,7 @@ document.addEventListener("input",function(ev){
       slot.innerHTML = pr ? '<span class="pr">novo recorde</span>' : "";
     }
     if(el.dataset.f==="r" && filled && !antes) jSerie(pr, it.name);
+    if(el.dataset.f==="r" && filled) checaRepsBaixas(i,s);
     atualizaSessbar();
     save();
   }
@@ -3036,6 +3072,42 @@ function blocoProjecao(b){
     '<p class="note" style="margin-top:8px">É uma projeção, não uma promessa: o corpo não perde gordura em linha reta e a bioimpedância varia com água, ciclo e horário. Como você está ganhando músculo, a % pode cair mesmo que o peso quase não mude.</p></div>';
   return h;
 }
+
+/* ============================ JUJU EM MARÇO (projeção do glúteo) ============================ */
+function jujuPerfil(g, gord, uid){
+  /* g: 0..1 tamanho do glúteo · gord: % de gordura (cintura) */
+  var gx=12+g*14, w=Math.max(-3,Math.min(4,(gord-24)/2)), id="bd"+uid;
+  var body="M55 44 C50 52 47 66 48 80 C49 88 50 92 50 96 C"+(46-gx*.55)+" 102 "+(44-gx)+" 118 "+(50-gx*.25)+" 132 C51 140 53 150 53 160 C52 168 50 176 52 190 L70 192 C70 188 66 186 64 184 C66 174 67 166 67 158 C69 146 72 132 71 118 C"+(70+w)+" 110 "+(67+w)+" 102 "+(65+w)+" 94 C64 86 64 80 68 72 C73 66 72 58 66 52 C64 48 63 46 62 44 Z";
+  return '<svg viewBox="0 0 120 200" aria-hidden="true"><defs><clipPath id="'+id+'"><path d="'+body+'"/></clipPath></defs>'+
+    '<ellipse cx="60" cy="195" rx="26" ry="4" fill="rgba(0,0,0,.25)"/>'+
+    '<path d="M48 22 Q34 26 36 44 Q40 36 48 32Z" fill="#5a3a2a"/>'+
+    '<path d="'+body+'" fill="#f2c9a8"/>'+
+    '<g clip-path="url(#'+id+')"><rect x="20" y="54" width="80" height="42" fill="#FF4F8B"/><rect x="20" y="96" width="80" height="92" fill="#3a2433"/>'+
+    '<path d="M30 96 L95 96" stroke="#FF4F8B" stroke-width="3"/></g>'+
+    '<rect x="50" y="186" width="22" height="7" rx="3.5" fill="#fff"/>'+
+    '<path d="M58 58 Q54 80 60 100" fill="none" stroke="#f2c9a8" stroke-width="6.5" stroke-linecap="round"/>'+
+    '<circle cx="60" cy="28" r="15" fill="#f6d2b4"/><path d="M45 26 Q48 10 64 12 Q76 14 75 26 Q66 18 52 22Z" fill="#5a3a2a"/>'+
+    '<path d="M46 20 Q60 12 75 20" fill="none" stroke="#FF4F8B" stroke-width="4" stroke-linecap="round"/>'+
+    '<circle cx="68" cy="28" r="2" fill="#2b1d16"/><ellipse cx="70" cy="33" rx="3" ry="1.8" fill="#f29ab4" opacity=".7"/><path d="M68 37 Q71 39 73 36" fill="none" stroke="#a8513f" stroke-width="1.6" stroke-linecap="round"/></svg>';
+}
+function blocoMarco(b){
+  var alvo=new Date(2027,2,31).getTime(), sem=Math.max(1,Math.round((alvo-Date.now())/(7*864e5)));
+  var ad=state.marcoAd||1, metaT=Math.max(3,Math.min(5,DB.plans.length||4));
+  var feitos=DB.sessions.filter(function(s){ return s.date>=Date.now()-28*864e5; }).length, adReal=Math.min(1,feitos/(metaT*4));
+  var cm=Math.round(0.12*sem*ad*10)/10;
+  var peso=b.peso||55, k=kcalPlanoSemana(peso), def=num(DB.deficit)||0, perda=(k.total*ad+def*7)*sem/7700, mg0=b.mgord||(peso*b.gord/100);
+  var gMar=Math.max(0,(mg0-perda))/(peso-perda)*100;
+  var g0=0.22, g1=Math.min(1,g0+cm/2.2);
+  var h='<div class="secao">Juju em março 🍑</div><div class="card marco">'+
+    '<div class="marcoart"><div><div class="mfig">'+jujuPerfil(g0,b.gord,"a")+'</div><b>Hoje</b><span>'+fmtW(b.gord)+'% gordura</span></div>'+
+    '<div class="marrow">→</div>'+
+    '<div><div class="mfig">'+jujuPerfil(g1,gMar,"b")+'</div><b>31 de março</b><span>≈ '+fmtW(Math.round(gMar*10)/10)+'% gordura</span></div></div>'+
+    '<div class="projseg"><button class="'+(ad===1?'on':'')+'" data-act="marcoad" data-v="1">Seguindo 100%</button><button class="'+(ad===0.75?'on':'')+'" data-act="marcoad" data-v="0.75">75%</button><button class="'+(ad===0.5?'on':'')+'" data-act="marcoad" data-v="0.5">Metade</button></div>'+
+    '<div class="marcostats"><div><b>+'+fmtW(cm)+' cm</b><span>de glúteo (quadril)</span></div><div><b>−'+fmtW(Math.round(perda*10)/10)+' kg</b><span>de gordura</span></div><div><b>'+sem+'</b><span>semanas até lá</span></div></div>'+
+    '<div class="small muted" style="margin-top:10px">Nas últimas 4 semanas você fez <b style="color:var(--tx)">'+feitos+' de '+(metaT*4)+'</b> treinos planejados ('+Math.round(adReal*100)+'%). '+(adReal>=.9?'Nesse ritmo, a Juju de março é você! 🔥':'Cada treino a mais aproxima você da Juju de março.')+'</div>'+
+    '<p class="note" style="margin-top:8px">Estimativa realista para mulher treinada naturalmente: cerca de 0,5 cm de glúteo por mês com treino focado em pernas e glúteo, dieta com proteína suficiente e sono. Genética e o ponto de partida mudam muito o resultado — use como incentivo, não como promessa. Medir o quadril com fita uma vez por mês ajuda a ver o progresso de verdade.</p></div>';
+  return h;
+}
 function viewCorpo(){
   var b=bioUlt(); if(!b) return '<div class="empty"><div class="big">⚖️</div>Nenhuma bioimpedância registrada.</div><button class="btn pri full" data-act="bionova">+ Registrar bioimpedância</button>';
   var ant=bioAnt(b), cg=BIOCAMPOS[2], st=statusBio(cg,b.gord), est=estimativaSemanas(), atual=est[est.length-1];
@@ -3052,6 +3124,7 @@ function viewCorpo(){
       '<span class="sub">'+(d!=null? '<span class="arrow '+bomD+'">'+(d>0?'+':'')+(c.k==="tmb"?Math.round(d):fmtW(Math.round(d*10)/10))+'</span> ' : '')+(s2?'· '+s2[0]:'')+'</span></div>'; });
   h+='</div>';
   h+=blocoProjecao(b);
+  h+=blocoMarco(b);
   /* estimativa da Juju */
   if(atual && est.some(function(w){ return w.kcal>0; })){
     h+='<div class="secao">Pelo que você já treinou</div><div class="card estcard"><div class="flex" style="align-items:flex-start">'+
@@ -3083,6 +3156,48 @@ function viewBioNovo(){
   return h+'</div></div><button class="btn pri full" style="padding:16px" data-act="biosalva">Salvar bioimpedância</button>';
 }
 
+
+/* ============================ "NÃO CONSEGUI ESSE PESO" — DICAS DA JUJU ============================ */
+function baseFaixa(f){ var m=String(f||"").match(/(\d+)\s*[–-]\s*(\d+)/); return m? [parseInt(m[1],10),parseInt(m[2],10)] : null; }
+function dicasCarga(it){
+  var fx=baseFaixa(it.reps), mt=motor(it.name,it.reps), last=lastOf(it.name), cans=cansadaHoje(), ret=semanaRetorno();
+  var fs=it.sets.filter(function(x){ return (x.tipo||"F")==="F"; }), w=fs.length? num(fs[0].w) : 0, passo=passoDe(w||10);
+  var lastW=0; if(last) last.sets.filter(isWork).forEach(function(x){ lastW=Math.max(lastW,num(x.w)); });
+  var intro = ret ? "Você está voltando de uma pausa: é normal a força demorar 2 ou 3 treinos para voltar. Não é falta de capacidade!" :
+    cans ? "Seu check-in de hoje mostrou cansaço. Em dia assim, render menos é esperado — o importante é ter vindo." :
+    (w>lastW && lastW) ? "Essa carga é "+fmtW(w-lastW)+" kg maior que a do último treino. Subir carga sempre pesa nas primeiras vezes." :
+    (mt.status==="estagnado") ? "Faz um tempo que essa carga está parada. Vamos mudar o estímulo para destravar." :
+    "Toda carga nova pesa no começo. Seguem ideias para chegar lá:";
+  var d=[
+    {e:"⏱️",t:"Descanse mais entre as séries",x:"Para séries pesadas (6–9 reps), descanse de 2 a 3 minutos. Pouco descanso derruba as repetições da série seguinte.",a:'<button class="btn sm" data-act="dc_desc">Descansar 3 min agora</button>'},
+    {e:"🎯",t:"Aceite começar no início da faixa",x:fx? "Com a carga nova, fazer "+fx[0]+" repetições já vale. Nos próximos treinos você soma 1 rep por vez até chegar a "+fx[1]+", e aí sobe a carga de novo." : "Faça menos repetições com a carga nova e vá somando 1 por treino."},
+    {e:"⬇️",t:"Baixe um degrau hoje",x:"Se nem o início da faixa sai, use "+fmtW(Math.max(0,w-passo))+" kg hoje, caprichando na execução. Na próxima, tente de novo a carga cheia.",a:w? '<button class="btn sm" data-act="dc_baixa">Usar '+fmtW(Math.max(0,w-passo))+' kg agora</button>' : ''},
+    {e:"🔁",t:"Faça rest-pause na última série",x:"Quando travar, descanse 15 segundos e faça mais 1 ou 2 repetições. Ajuda o músculo a se acostumar com a carga."},
+    {e:"🔥",t:"Faça uma série de aproximação",x:"Antes das séries F, faça 3 a 4 repetições com uns 70–80% da carga. O corpo se prepara e a série pesada rende mais."},
+    {e:"🪶",t:"Suba menos de cada vez",x:"Se o aparelho tiver pino ou anilha menor, suba só 1 kg em vez de "+fmtW(passo)+" kg. Microprogressão também é progressão."},
+    {e:"🍌",t:"Chegue abastecida",x:"Um carboidrato 1 a 2 horas antes (fruta, pão, tapioca) e uma noite de 7–8 h de sono fazem diferença na força."},
+    {e:"🧠",t:"Ordem e foco",x:"Se esse exercício vem depois de outro que cansa o mesmo músculo, tudo bem render menos. Respire, concentre-se na descida controlada e empurre forte na subida."}
+  ];
+  if(ret||cans) d.unshift(d.splice(2,1)[0]);
+  return {intro:intro,d:d};
+}
+function abreDicasCarga(i){
+  var it=DB.active && DB.active.items[i]; if(!it) return; var r=dicasCarga(it); state.dcIdx=i;
+  var h='<div class="sheetbg" data-act="fechasheet"></div><div class="sheet tall"><div class="between"><div class="flex"><div class="sjuju">'+jujuSVG("tchau")+'</div><div><div class="tiny">Juju · sua personal</div><h3>Não conseguiu esse peso?</h3></div></div>'+
+    '<button class="jx" style="position:static" data-act="fechasheet" aria-label="Fechar">×</button></div>'+
+    '<p class="small" style="margin:10px 0 4px;line-height:1.5">'+esc(r.intro)+'</p><div class="dicas">';
+  r.d.forEach(function(x){ h+='<div><span>'+x.e+'</span><p><b>'+esc(x.t)+'</b>'+esc(x.x)+(x.a?'<span class="dca">'+x.a+'</span>':'')+'</p></div>'; });
+  h+='</div></div>';
+  var el=$("#sheet"); if(!el){ el=document.createElement("div"); el.id="sheet"; document.body.appendChild(el); } el.innerHTML=h; el.className="on";
+}
+var DCK={t:null};
+function checaRepsBaixas(i,s){
+  clearTimeout(DCK.t);
+  DCK.t=setTimeout(function(){ var it=DB.active && DB.active.items[i]; if(!it) return; var st=it.sets[s], fx=baseFaixa(it.reps);
+    if(!st||!fx||(st.tipo||"F")!=="F") return; var r=num(st.r); if(r>0 && r<fx[0]){
+      DB.active._dcAvisos=DB.active._dcAvisos||{}; if(DB.active._dcAvisos[it.name]) return; DB.active._dcAvisos[it.name]=1;
+      jsay("Ficou pesado no "+it.name+"? Descanse 2–3 min antes da próxima série. Toque em 💡 \"Não consegui esse peso\" no exercício que eu te dou mais ideias.",false,9000); } },1500);
+}
 /* ============================ DICAS DE EXECUÇÃO ============================ */
 var DICAS=[
  [/búlgaro|bulgaro/,["Pé de trás apoiado no banco, pé da frente uns 2 passos à frente.","Desça reto, joelho da frente acompanhando a linha do pé, até a coxa ficar paralela ao chão.","Erro comum: jogar o peso no pé de trás. Ele só equilibra; a força vem da perna da frente."]],
@@ -3276,7 +3391,8 @@ function jSerie(pr, nome){
 function jFim(n){
   jj.metade=false; confete();
   var tw=treinos30();
-  setTimeout(function(){ jsay("Treino concluído! "+n+" séries hoje. "+(tw>=8?"Seu ritmo está lindo.":"Cada treino te deixa mais forte."),true,7000); },400);
+  var pj=protoHoje();
+  setTimeout(function(){ jsay("Treino concluído! "+n+" séries hoje. "+(pj? "Agora é o Cardio "+pj.id+": é só tocar em Começar. 💪" : (tw>=8?"Seu ritmo está lindo.":"Cada treino te deixa mais forte.")),true,8000); },400);
 }
 function confete(){
   var c=document.createElement("div"); c.className="confete";

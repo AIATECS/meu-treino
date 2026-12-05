@@ -3031,6 +3031,9 @@ function kcalCardio(c,peso){ if(num(c.kcal)) return num(c.kcal);
   var met={leve:4.5,moderado:6,intenso:8}[c.int]||5.5; if(c.tipo==="escada") met*=1.1; if(c.tipo==="esteira"||c.tipo==="caminhada") met*=0.8;
   return met*peso*num(c.min)/60; }
 function kcalMusc(s,peso){ var h=(num(s.duration)? s.duration/3600000 : 0.83); h=Math.min(Math.max(h,0.33),1.6); return 5*peso*h; }
+var REALISMO=0.4;   /* 0,8 (desconta o gasto em repouso) × 0,5 (compensação: fome, menos movimento no resto do dia) */
+var MUSC_SEM=0.04;  /* kg de massa magra por semana, seguindo o plano (realista para mulher treinada natural) */
+var GLUTEO_SEM=0.08;/* cm de quadril/glúteo por semana, seguindo o plano (~0,35 cm/mês) */
 function estimativaSemanas(){
   var b=bioUlt(); if(!b) return [];
   var peso=b.peso||55, out=[], ini=inicioSemana(b.date), mg=b.mgord||(b.peso*b.gord/100), pt=b.peso;
@@ -3038,7 +3041,9 @@ function estimativaSemanas(){
     var de=Math.max(w,b.date), ate=Math.min(w+7*864e5,Date.now()+1), km=0,kc=0,nm=0,nc=0,mc=0;
     DB.sessions.forEach(function(s){ if(s.date>=de&&s.date<ate){ km+=kcalMusc(s,peso); nm++; } });
     (DB.cardio||[]).forEach(function(c){ if(c.date>=de&&c.date<ate){ kc+=kcalCardio(c,peso); nc++; mc+=num(c.min); } });
-    var perda=(km+kc)/7700; mg=Math.max(0,mg-perda); pt=Math.max(0,pt-perda);
+    var metaT=Math.max(3,Math.min(5,DB.plans.length||4)), ad=Math.min(1,nm/metaT), def=(num(DB.deficit)||0)*Math.max(0,(ate-de)/864e5);
+    var perda=((km+kc)*REALISMO+def)/7700, ganho=MUSC_SEM*ad*Math.min(1,(ate-de)/(7*864e5));
+    mg=Math.max(0,mg-perda); pt=Math.max(0,pt-perda+ganho);
     out.push({ini:w,nm:nm,nc:nc,mc:mc,kcal:Math.round(km+kc),kmus:Math.round(km),kcar:Math.round(kc),perda:perda,mg:mg,peso:pt,gord:pt?mg/pt*100:0});
   }
   return out;
@@ -3058,7 +3063,7 @@ function kcalPlanoSemana(peso){
 }
 function blocoProjecao(b){
   var peso=b.peso||55, mg0=b.mgord||(b.peso*b.gord/100), k=kcalPlanoSemana(peso), adesao=state.projAd||1, def=num(DB.deficit)||0;
-  var semanal=k.total*adesao+def*7, out=[1,4,8,12].map(function(w){ var perda=semanal*w/7700, mg=Math.max(0,mg0-perda), pt=peso-perda; return {w:w,perda:perda,mg:mg,pt:pt,g:mg/pt*100}; });
+  var semanal=k.total*adesao*REALISMO+def*7, out=[1,4,8,12].map(function(w){ var perda=semanal*w/7700, mg=Math.max(0,mg0-perda), pt=peso-perda+MUSC_SEM*adesao*w; return {w:w,perda:perda,mg:mg,pt:pt,g:mg/pt*100}; });
   var u=out[0];
   var h='<div class="secao">Projeção da Juju 🔮</div><div class="card estcard">'+
     '<div class="flex" style="align-items:flex-start"><div class="grow"><div class="tiny">Daqui a 1 semana, seguindo o plano</div>'+
@@ -3067,9 +3072,9 @@ function blocoProjecao(b){
     '<div class="estjuju">'+jujuSVG("energia")+'</div></div>'+
     '<div class="projseg"><button class="'+(adesao===1?'on':'')+'" data-act="projad" data-v="1">Plano completo</button><button class="'+(adesao===0.5?'on':'')+'" data-act="projad" data-v="0.5">Metade do plano</button></div>'+
     '<div class="projgrid">'+out.map(function(o){ return '<div><span>'+(o.w===1?'1 semana':o.w+' semanas')+'</span><b>'+fmtW(Math.round(o.g*10)/10)+'%</b><em>'+fmtW(Math.round(o.mg*10)/10)+' kg de gordura</em></div>'; }).join('')+'</div>'+
-    '<div class="small muted" style="margin-top:12px">O plano da semana: '+k.nt+' treinos de musculação (≈ '+k.musc.toLocaleString("pt-BR")+' kcal) + cardio A a E (≈ '+k.card.toLocaleString("pt-BR")+' kcal) = <b style="color:var(--tx)">'+Math.round(k.total*adesao).toLocaleString("pt-BR")+' kcal por semana</b>.</div>'+
+    '<div class="small muted" style="margin-top:12px">O plano da semana: '+k.nt+' treinos de musculação (≈ '+k.musc.toLocaleString("pt-BR")+' kcal) + cardio A a E (≈ '+k.card.toLocaleString("pt-BR")+' kcal) = '+Math.round(k.total*adesao).toLocaleString("pt-BR")+' kcal por semana. Desse total, a Juju considera só uns 40% como gordura queimada de verdade (<b style="color:var(--tx)">≈ '+Math.round(k.total*adesao*REALISMO).toLocaleString("pt-BR")+' kcal</b>), porque parte o corpo gastaria de qualquer jeito e parte a gente compensa comendo um pouco mais ou se mexendo menos no resto do dia.</div>'+
     '<label class="defrow"><span class="small">Sua dieta tem déficit? <span class="muted">(kcal por dia, se a nutricionista informou)</span></span><input class="txt" inputmode="numeric" data-deficit="1" value="'+(def||"")+'" placeholder="0"></label>'+
-    '<p class="note" style="margin-top:8px">É uma projeção, não uma promessa: o corpo não perde gordura em linha reta e a bioimpedância varia com água, ciclo e horário. Como você está ganhando músculo, a % pode cair mesmo que o peso quase não mude.</p></div>';
+    '<p class="note" style="margin-top:8px">Conta pé no chão: inclui um ganho pequeno de músculo (cerca de 150 g por mês) e quase nenhuma mudança de peso. O que faz a gordura cair mais rápido é a dieta: se a sua nutricionista passou um déficit, coloque acima. A bioimpedância varia com água, ciclo e horário, então compare sempre nas mesmas condições.</p></div>';
   return h;
 }
 
@@ -3094,10 +3099,10 @@ function blocoMarco(b){
   var alvo=new Date(2027,2,31).getTime(), sem=Math.max(1,Math.round((alvo-Date.now())/(7*864e5)));
   var ad=state.marcoAd||1, metaT=Math.max(3,Math.min(5,DB.plans.length||4));
   var feitos=DB.sessions.filter(function(s){ return s.date>=Date.now()-28*864e5; }).length, adReal=Math.min(1,feitos/(metaT*4));
-  var cm=Math.round(0.12*sem*ad*10)/10;
-  var peso=b.peso||55, k=kcalPlanoSemana(peso), def=num(DB.deficit)||0, perda=(k.total*ad+def*7)*sem/7700, mg0=b.mgord||(peso*b.gord/100);
-  var gMar=Math.max(0,(mg0-perda))/(peso-perda)*100;
-  var g0=0.22, g1=Math.min(1,g0+cm/2.2);
+  var cm=Math.round(GLUTEO_SEM*sem*ad*10)/10;
+  var peso=b.peso||55, k=kcalPlanoSemana(peso), def=num(DB.deficit)||0, perda=(k.total*ad*REALISMO+def*7)*sem/7700, mg0=b.mgord||(peso*b.gord/100);
+  var gMar=Math.max(0,(mg0-perda))/(peso-perda+MUSC_SEM*ad*sem)*100;
+  var g0=0.22, g1=Math.min(1,g0+cm/1.8);
   var h='<div class="secao">Juju em março 🍑</div><div class="card marco">'+
     '<div class="marcoart"><div><div class="mfig">'+jujuPerfil(g0,b.gord,"a")+'</div><b>Hoje</b><span>'+fmtW(b.gord)+'% gordura</span></div>'+
     '<div class="marrow">→</div>'+
@@ -3105,7 +3110,7 @@ function blocoMarco(b){
     '<div class="projseg"><button class="'+(ad===1?'on':'')+'" data-act="marcoad" data-v="1">Seguindo 100%</button><button class="'+(ad===0.75?'on':'')+'" data-act="marcoad" data-v="0.75">75%</button><button class="'+(ad===0.5?'on':'')+'" data-act="marcoad" data-v="0.5">Metade</button></div>'+
     '<div class="marcostats"><div><b>+'+fmtW(cm)+' cm</b><span>de glúteo (quadril)</span></div><div><b>−'+fmtW(Math.round(perda*10)/10)+' kg</b><span>de gordura</span></div><div><b>'+sem+'</b><span>semanas até lá</span></div></div>'+
     '<div class="small muted" style="margin-top:10px">Nas últimas 4 semanas você fez <b style="color:var(--tx)">'+feitos+' de '+(metaT*4)+'</b> treinos planejados ('+Math.round(adReal*100)+'%). '+(adReal>=.9?'Nesse ritmo, a Juju de março é você! 🔥':'Cada treino a mais aproxima você da Juju de março.')+'</div>'+
-    '<p class="note" style="margin-top:8px">Estimativa realista para mulher treinada naturalmente: cerca de 0,5 cm de glúteo por mês com treino focado em pernas e glúteo, dieta com proteína suficiente e sono. Genética e o ponto de partida mudam muito o resultado — use como incentivo, não como promessa. Medir o quadril com fita uma vez por mês ajuda a ver o progresso de verdade.</p></div>';
+    '<p class="note" style="margin-top:8px">Conta pé no chão para mulher que treina natural: cerca de 0,3–0,4 cm de glúteo por mês com treino de pernas e glúteo em dia, proteína suficiente e sono. O desenho exagera um pouquinho para dar para ver 😉. Genética e ponto de partida mudam o resultado, e medir o quadril com fita uma vez por mês mostra o progresso de verdade.</p></div>';
   return h;
 }
 function viewCorpo(){
@@ -3137,8 +3142,8 @@ function viewCorpo(){
       h+='<div class="estw"><div class="between"><b>Semana de '+fmtShort(w.ini)+'</b><span class="estpct">'+fmtW(Math.round(w.gord*10)/10)+'%</span></div>'+
         '<div class="small muted">'+w.nm+' treino'+(w.nm===1?'':'s')+' · '+w.nc+' cardio'+(w.nc===1?'':'s')+(w.mc?' ('+Math.round(w.mc)+' min)':'')+
         ' · '+w.kcal.toLocaleString("pt-BR")+' kcal</div><div class="bar"><i style="width:'+Math.min(100,w.kcal/3500*100)+'%"></i></div>'+
-        '<div class="small">≈ <b>'+Math.round(w.perda*1000)+' g</b> de gordura queimada'+(w.kcal? ' (musculação '+w.kmus+' + cardio '+w.kcar+' kcal)' : ' — semana sem treino registrado')+'</div></div>'; });
-    h+='</div><p class="note" style="margin-top:10px">Como a Juju calcula: soma as calorias dos treinos (as que você anotar, ou uma estimativa pela duração, intensidade e seu peso) e divide por 7.700 kcal, que é mais ou menos o que vale 1 kg de gordura. Isso só vale se a alimentação continuou parecida. É uma estimativa: o número de verdade vem da próxima bioimpedância (de preferência de manhã, em jejum e na mesma balança).</p></div>';
+        '<div class="small">≈ <b>'+Math.round(w.perda*1000)+' g</b> de gordura a menos'+(w.kcal? ' (musculação '+w.kmus+' + cardio '+w.kcar+' kcal)' : ' — semana sem treino registrado')+'</div></div>'; });
+    h+='</div><p class="note" style="margin-top:10px">Como a Juju calcula: pega as calorias dos treinos (as que você anotar, ou uma estimativa pela duração, intensidade e seu peso), considera uns 40% delas como gordura queimada de verdade e divide por 7.700 kcal (mais ou menos 1 kg de gordura). Se você informou o déficit da dieta, ele entra também. É uma estimativa: o número de verdade vem da próxima bioimpedância (de preferência de manhã, em jejum e na mesma balança).</p></div>';
   }
   if(!(atual && est.some(function(w){ return w.kcal>0; }))) h+='<div class="ckbanner">Assim que você registrar treinos e cardio depois de '+fmtShort(b.date)+', a Juju mostra aqui a estimativa real, semana a semana, com base no que você fez.</div>';
   h+='<button class="btn pri full" style="margin:6px 0 4px;padding:15px" data-act="bionova">+ Nova bioimpedância</button>';

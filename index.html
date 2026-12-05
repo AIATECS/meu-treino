@@ -356,6 +356,20 @@ body.insession .juju{bottom:calc(170px + env(safe-area-inset-bottom))}
 .setrow.head span:nth-child(2){display:flex;justify-content:center}
 .modoq{background:rgba(122,168,255,.10);border:1px solid rgba(122,168,255,.3);border-radius:16px;padding:11px 12px;margin:2px 0 10px;font-size:13px;line-height:1.45}
 .modobtns{display:flex;gap:6px;margin:9px 0 6px;flex-wrap:wrap}.modobtns .btn{flex:1;padding:9px 8px;font-size:13px}
+
+nav.tabs button{font-size:9.5px;padding:8px 0}
+.ctipos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.ctipo{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 4px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--tx);font-size:12px;font-weight:700;line-height:1.2;text-align:center;box-shadow:var(--sh)}
+.ctipo span{font-size:24px}
+.ctipo.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:var(--glow)}
+.ctipos.sm .ctipo{box-shadow:none;background:var(--card2);padding:10px 4px}
+.ctipos.sm .ctipo.on{background:var(--grad);color:#fff}
+.crcard .crclock{font-family:"Sora",sans-serif;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--tx);margin-bottom:8px}
+.cemo{width:42px;height:42px;border-radius:14px;background:var(--acc-soft);display:grid;place-items:center;font-size:21px;flex:none}
+.cmin{font-family:"Sora",sans-serif;font-weight:700;font-size:16px;white-space:nowrap;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cgrid label{display:flex;flex-direction:column;gap:6px}
+.cardiohero{border-color:rgba(168,107,255,.3)}
 </style>
 </head>
 <body>
@@ -366,6 +380,7 @@ body.insession .juju{bottom:calc(170px + env(safe-area-inset-bottom))}
   <button data-tab="treinar"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Treinar</button>
   <button data-tab="historico"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg>Histórico</button>
   <button data-tab="evolucao"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7.5 15l3.5-4 3 2.5L20 7"/></svg>Evolução</button>
+  <button data-tab="cardio"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Cardio</button>
   <button data-tab="medidas"><svg viewBox="0 0 24 24"><path d="M3 8.5h18v7H3z"/><path d="M7 8.5v3M11 8.5v4M15 8.5v3M19 8.5v4"/></svg>Medidas</button>
   <button data-tab="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 12a8 8 0 0116 0 8 8 0 01-16 0z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>Ajustes</button>
 </nav>
@@ -405,11 +420,11 @@ var storageOK = true;
 function readStore(){ try{ var s=localStorage.getItem(KEY); return s?JSON.parse(s):null; }
   catch(e){ storageOK=false; return null; } }
 function writeStore(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ storageOK=false; } }
-function blankDB(){ return { version:4, plans:[], sessions:[], active:null, medidas:[], ajustes:[], metas:[] }; }
+function blankDB(){ return { version:4, plans:[], sessions:[], active:null, medidas:[], ajustes:[], metas:[], cardio:[] }; }
 var DB = readStore();
 var firstRun = !DB;
 if(!DB) DB = blankDB();
-if(!DB.plans) DB.plans=[]; if(!DB.sessions) DB.sessions=[]; if(!DB.medidas) DB.medidas=[]; if(!DB.ajustes) DB.ajustes=[]; if(!DB.metas) DB.metas=[];
+if(!DB.cardio) DB.cardio=[]; if(!DB.plans) DB.plans=[]; if(!DB.sessions) DB.sessions=[]; if(!DB.medidas) DB.medidas=[]; if(!DB.ajustes) DB.ajustes=[]; if(!DB.metas) DB.metas=[];
 function save(){ writeStore(); }
 
 /* ============================ UTILIDADES ============================ */
@@ -1065,10 +1080,10 @@ function header(){
   if(state.screen!=="home"){
     var t = state.screen==="detail" ? "Detalhe do treino" : state.screen==="medir" ? "Nova medição" :
             state.screen==="metas" ? "Objetivos" : state.screen==="novameta" ? "Nova meta" :
-            state.screen==="recordes" ? "Recordes" : state.screen==="checkin" ? "Antes de começar" : state.screen==="preview" ? "Ver treino" : "Editar treino";
+            state.screen==="recordes" ? "Recordes" : state.screen==="checkin" ? "Antes de começar" : state.screen==="preview" ? "Ver treino" : state.screen==="cardionovo" ? (state.param?"Editar cardio":"Novo cardio") : "Editar treino";
     return '<button class="back" data-act="back">‹</button><h1>'+t+'</h1>';
   }
-  var titles={treinar:"Meu Treino",historico:"Histórico",evolucao:"Evolução",medidas:"Medidas",ajustes:"Ajustes"};
+  var titles={treinar:"Meu Treino",historico:"Histórico",evolucao:"Evolução",cardio:"Cardio",medidas:"Medidas",ajustes:"Ajustes"};
   return '<h1>'+titles[state.tab]+'</h1>';
 }
 function body(){
@@ -1083,10 +1098,12 @@ function body(){
   if(state.screen==="metas") return warn+viewMetas();
   if(state.screen==="novameta") return warn+viewNovaMeta();
   if(state.screen==="recordes") return warn+viewRecordes();
+  if(state.screen==="cardionovo") return warn+viewCardioNovo();
   if(state.tab==="treinar") return warn+viewHome();
   if(state.tab==="historico") return warn+viewHistory();
   if(state.tab==="evolucao") return warn+viewProgress();
   if(state.tab==="medidas") return warn+viewMedidas();
+  if(state.tab==="cardio") return warn+(state.screen==="cardionovo"? viewCardioNovo() : viewCardio());
   return warn+viewSettings();
 }
 
@@ -1141,6 +1158,9 @@ function viewHome(){
     (pi? '<b>'+fmtW(pi.atual)+'<span class="tiny"> kg</span></b><span class="sub">'+
         (pi.media!=null? 'média 7d '+fmtW(Math.round(pi.media*10)/10) : 'toque para pesar')+'</span>'
       : '<b>–</b><span class="sub">toque para pesar</span>')+'</button>';
+  var csH=cardioSemana();
+  h+='<button class="dcard" data-act="vaicardio"><span class="tiny">Cardio na semana</span><b>'+Math.round(csH.min)+'<span class="tiny"> / '+cardioMeta()+' min</span></b>'+
+    '<span class="sub">'+(csH.n? csH.n+' sessão'+(csH.n>1?'ões':'')+(csH.km?' · '+csH.km+' km':'') : 'toque para registrar')+'</span></button>';
   h+='<div class="dcard"><span class="tiny">Volume na semana</span><b>'+(Math.round(rs.vol/100)/10)+'<span class="tiny"> t</span></b>'+
     '<span class="sub">'+rs.series+' séries efetivas</span></div>';
   h+='<button class="dcard" data-act="irrecordes" style="text-align:left"><span class="tiny">Último recorde</span>'+
@@ -1774,6 +1794,7 @@ function viewPlanEditor(id){
 /* ============================ PÓS-RENDER ============================ */
 var tmrInt=null;
 function afterRender(){
+  if(state.tab==="cardio") crPinta();
   document.body.classList.toggle("insession", state.screen==="session" || state.screen==="checkin");
   if(state.tab==="treinar" && state.screen==="home") jOla();
   if(tmrInt){ clearInterval(tmrInt); tmrInt=null; }
@@ -1852,6 +1873,20 @@ document.addEventListener("click",function(ev){
   if(act==="tema"){ var v=b.dataset.v; if(v==="light") document.documentElement.setAttribute("data-theme","light"); else document.documentElement.removeAttribute("data-theme");
     try{ localStorage.setItem("meutreino-tema",v); }catch(e){}
     var mt=document.querySelector('meta[name="theme-color"]'); if(mt) mt.setAttribute("content", v==="light"?"#F7F2F5":"#0D0A0F"); render(); return; }
+  if(act==="vaicardio"){ go("cardio","home"); return; }
+  if(act==="cnovo"){ state.cform={tipo:b.dataset.k,int:"moderado",dia:isoOf(Date.now())}; go("cardio","cardionovo"); return; }
+  if(act==="crepete"){ var u=DB.cardio[0]; state.cform={tipo:u.tipo,min:u.min,km:u.km||"",int:u.int,nota:u.nota,dia:isoOf(Date.now())}; go("cardio","cardionovo"); return; }
+  if(act==="cedit"){ var ce=DB.cardio.filter(function(x){ return x.id===id; })[0]; if(!ce) return;
+    state.cform={id:ce.id,tipo:ce.tipo,min:ce.min,km:ce.km||"",fc:ce.fc||"",kcal:ce.kcal||"",int:ce.int,nota:ce.nota,dia:isoOf(ce.date),date:ce.date}; go("cardio","cardionovo",ce.id); return; }
+  if(act==="cf"){ state.cform=state.cform||{}; state.cform[b.dataset.f]=b.dataset.v; render(); return; }
+  if(act==="csalva"){ cardioSalvar(); return; }
+  if(act==="capaga"){ if(!confirm("Apagar este cardio?")) return; var cid=state.cform.id; DB.cardio=DB.cardio.filter(function(x){ return x.id!==cid; }); save(); state.cform=null; go("cardio","home"); toast("Apagado"); return; }
+  if(act==="cmeta"){ var v=prompt("Meta de cardio por semana (minutos). A recomendação geral é 150 min moderados.", cardioMeta()); if(v==null) return; v=Math.round(num(v)); if(v>0){ DB.cardioMeta=v; save(); render(); } return; }
+  if(act==="crinicia"){ CR.ini=Date.now(); clearInterval(CR.int); CR.int=setInterval(crPinta,1000); render(); return; }
+  if(act==="crpausa"){ CR.acum=crTempo(); CR.ini=0; clearInterval(CR.int); render(); return; }
+  if(act==="crzera"){ CR.acum=0; CR.ini=0; clearInterval(CR.int); render(); return; }
+  if(act==="crfim"){ var mins=Math.max(1,Math.round(crTempo()/60000)); CR.acum=0; CR.ini=0; clearInterval(CR.int);
+    state.cform=Object.assign({int:"moderado",dia:isoOf(Date.now())},state.cform||{},{min:mins}); if(!state.cform.tipo) state.cform.tipo="esteira"; go("cardio","cardionovo"); return; }
   if(act==="modo"){ mudaModo(b.dataset.n, b.dataset.v); return; }
   if(act==="preview"){ go("treinar","preview",id); return; }
   if(act==="varab"){ state.varab=state.varab||{}; state.varab[i]=!state.varab[i]; render(); return; }
@@ -2032,6 +2067,7 @@ document.addEventListener("click",function(ev){
 });
 document.addEventListener("input",function(ev){
   var el=ev.target;
+  if(el.dataset && el.dataset.cf){ state.cform=state.cform||{}; state.cform[el.dataset.cf]=el.value; return; }
   if(el.dataset&&el.dataset.f&&DB.active){
     var i=parseInt(el.dataset.i,10), s=parseInt(el.dataset.s,10);
     var it=DB.active.items[i]; if(!it||!it.sets[s]) return;
@@ -2095,7 +2131,8 @@ function importFile(file){
       if(!data||!data.sessions) throw new Error("formato");
       if(!confirm("Importar este backup? Os dados atuais deste aparelho serão substituídos.")) return;
       DB={version:4,plans:data.plans||[],sessions:data.sessions||[],active:data.active||null,
-        medidas:data.medidas||[],ajustes:data.ajustes||[],metas:data.metas||[]};
+        medidas:data.medidas||[],ajustes:data.ajustes||[],metas:data.metas||[],cardio:data.cardio||[],
+        modos:data.modos||{},histImport:data.histImport||"2026-12-03",cardioMeta:data.cardioMeta||150};
       save(); go("treinar","home"); toast("Backup importado");
     }catch(e){ alert("Não consegui ler este arquivo. Use um backup exportado pelo próprio app."); }
   };
@@ -2478,6 +2515,95 @@ function viewCheckin(planId){
   h+='</div><button class="btn pri full" style="margin-top:6px;padding:16px" data-act="ckgo">Começar com esse plano</button>'+
     '<button class="lnk" style="display:block;width:100%;text-align:center;padding:12px" data-act="ckpular">Pular e começar com as cargas de sempre</button>';
   return h;
+}
+
+/* ============================ CARDIO ============================ */
+var CARDIO_TIPOS=[
+  {k:"esteira",n:"Esteira caminhada",e:"🚶‍♀️"},{k:"corrida",n:"Esteira corrida",e:"🏃‍♀️"},{k:"bike",n:"Bicicleta",e:"🚴‍♀️"},
+  {k:"eliptico",n:"Elíptico",e:"🌀"},{k:"escada",n:"Escada",e:"🪜"},{k:"remo",n:"Remo",e:"🚣‍♀️"},
+  {k:"rua",n:"Corrida na rua",e:"👟"},{k:"caminhada",n:"Caminhada na rua",e:"🌳"},{k:"hiit",n:"HIIT",e:"⚡"},
+  {k:"corda",n:"Pular corda",e:"🪢"},{k:"danca",n:"Dança",e:"💃"},{k:"outro",n:"Outro",e:"❤️"}
+];
+var INTENS=[["leve","Leve","dá para conversar fácil"],["moderado","Moderado","fala frases curtas"],["intenso","Intenso","quase sem fôlego"]];
+function tipoC(k){ return CARDIO_TIPOS.filter(function(t){ return t.k===k; })[0]||CARDIO_TIPOS[CARDIO_TIPOS.length-1]; }
+function cardioMeta(){ return DB.cardioMeta||150; }
+function cardioSemana(ts){ var ini=inicioSemana(ts||Date.now()), fim=ini+7*864e5, m=0,n=0,km=0;
+  (DB.cardio||[]).forEach(function(c){ if(c.date>=ini&&c.date<fim){ m+=num(c.min); n++; km+=num(c.km); } });
+  return {min:m,n:n,km:Math.round(km*10)/10}; }
+function fmtMin(m){ m=Math.round(m); return m>=60? Math.floor(m/60)+"h"+(m%60?(" "+("0"+(m%60)).slice(-2)):"") : m+" min"; }
+var CR={ini:0,acum:0,int:null};
+function crTempo(){ return CR.acum + (CR.ini? Date.now()-CR.ini : 0); }
+function crPinta(){ var el=$("#crclock"); if(!el) return; var t=Math.floor(crTempo()/1000);
+  el.textContent=Math.floor(t/3600)+":"+("0"+Math.floor(t%3600/60)).slice(-2)+":"+("0"+t%60).slice(-2); }
+function viewCardio(){
+  var cs=cardioSemana(), meta=cardioMeta(), pct=Math.min(1,cs.min/meta), C=2*Math.PI*44, h='';
+  var rodando=!!CR.ini, temTempo=crTempo()>0;
+  h+='<div class="hero hj cardiohero">'+decor()+'<div class="hjtxt"><div class="hi">Cardio da semana</div>'+
+    '<h2>'+(cs.min>=meta?'Meta <em>batida!</em>':'Bora <em>suar?</em>')+'</h2>'+
+    '<div class="frase">'+(cs.min>=meta? fmtMin(cs.min)+' esta semana. Seu coração agradece 💗' :
+      'Faltam '+fmtMin(meta-cs.min)+' para a meta de '+fmtMin(meta)+' na semana.')+'</div></div>'+
+    '<div class="hjart">'+jujuSVG(cs.min>=meta?"trofeu":rodando?"energia":"tchau")+'</div></div>';
+  h+='<div class="card semcard"><div class="htop"><div class="ring"><svg viewBox="0 0 100 100"><defs><linearGradient id="rgc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6A9A"/><stop offset="1" stop-color="#A86BFF"/></linearGradient></defs>'+
+    '<circle cx="50" cy="50" r="44" fill="none" stroke="var(--card3)" stroke-width="10"/>'+
+    '<circle cx="50" cy="50" r="44" fill="none" stroke="url(#rgc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(C*pct).toFixed(1)+' '+C.toFixed(1)+'"'+(pct?'':' opacity="0"')+'/></svg>'+
+    '<div class="rv"><b>'+Math.round(cs.min)+'</b><span>de '+meta+' min</span></div></div>'+
+    '<div class="grow"><div class="tiny">Esta semana</div><div class="hstats" style="margin-top:8px">'+
+    '<div><b>'+cs.n+'</b><span>sessões</span></div><div><b>'+(cs.km||'–')+'</b><span>km</span></div></div>'+
+    '<button class="lnk mini" data-act="cmeta" style="padding:8px 0 0">Mudar meta semanal</button></div></div></div>';
+  /* cronômetro */
+  h+='<div class="card crcard"><div class="between"><div><div class="tiny">Cronômetro</div><div class="crclock" id="crclock">0:00:00</div></div>'+
+    '<div class="flex">'+(rodando? '<button class="btn sm" data-act="crpausa">Pausar</button>' : '<button class="btn pri sm" data-act="crinicia">'+(temTempo?'Continuar':'▶ Iniciar')+'</button>')+
+    (temTempo? '<button class="btn sm" data-act="crfim">Salvar</button>' : '')+'</div></div>'+
+    (temTempo&&!rodando? '<button class="lnk mini" data-act="crzera">Zerar cronômetro</button>' : '')+'</div>';
+  /* registro rápido */
+  h+='<div class="secao">Registrar cardio</div><div class="ctipos">';
+  CARDIO_TIPOS.forEach(function(t){ h+='<button class="ctipo" data-act="cnovo" data-k="'+t.k+'"><span>'+t.e+'</span>'+esc(t.n)+'</button>'; });
+  h+='</div>';
+  var ult=(DB.cardio||[])[0];
+  if(ult) h+='<button class="btn full" style="margin:4px 0 6px" data-act="crepete">↻ Repetir o último: '+esc(tipoC(ult.tipo).n)+' · '+fmtMin(ult.min)+'</button>';
+  /* histórico */
+  h+='<div class="secao">Histórico de cardio</div>';
+  if(!(DB.cardio||[]).length) h+='<div class="empty"><div class="big">🏃‍♀️</div>Nenhum cardio registrado ainda.<br>Escolha um tipo acima para começar.</div>';
+  else {
+    var semAnt=null;
+    DB.cardio.slice(0,40).forEach(function(c){ var ini=inicioSemana(c.date);
+      if(ini!==semAnt){ semAnt=ini; var w=cardioSemana(c.date); h+='<div class="tiny" style="margin:14px 4px 6px">Semana de '+fmtShort(ini)+' · '+fmtMin(w.min)+'</div>'; }
+      var t=tipoC(c.tipo), it=INTENS.filter(function(x){ return x[0]===c.int; })[0];
+      h+='<button class="card tight crow" data-act="cedit" data-id="'+c.id+'"><span class="cemo">'+t.e+'</span><div class="grow"><b>'+esc(t.n)+'</b>'+
+        '<div class="small muted">'+fmtShort(c.date)+(it?' · '+it[1]:'')+(c.km?' · '+fmtW(c.km)+' km':'')+(c.fc?' · '+c.fc+' bpm':'')+(c.kcal?' · '+c.kcal+' kcal':'')+'</div>'+
+        (c.nota? '<div class="small" style="margin-top:3px">'+esc(c.nota)+'</div>' : '')+'</div><div class="cmin">'+fmtMin(c.min)+'</div></button>';
+    });
+  }
+  return h;
+}
+function viewCardioNovo(){
+  var c=state.cform||{};
+  var h='<div class="card"><div class="tiny">Tipo</div><div class="ctipos sm">';
+  CARDIO_TIPOS.forEach(function(t){ h+='<button class="ctipo'+(c.tipo===t.k?' on':'')+'" data-act="cf" data-f="tipo" data-v="'+t.k+'"><span>'+t.e+'</span>'+esc(t.n)+'</button>'; });
+  h+='</div></div><div class="card"><div class="cgrid">'+
+    '<label><span class="tiny">Duração (min) *</span><input class="txt cin" inputmode="decimal" data-cf="min" value="'+esc(c.min||"")+'" placeholder="30"></label>'+
+    '<label><span class="tiny">Distância (km)</span><input class="txt cin" inputmode="decimal" data-cf="km" value="'+esc(c.km||"")+'" placeholder="opcional"></label>'+
+    '<label><span class="tiny">FC média (bpm)</span><input class="txt cin" inputmode="numeric" data-cf="fc" value="'+esc(c.fc||"")+'" placeholder="opcional"></label>'+
+    '<label><span class="tiny">Calorias</span><input class="txt cin" inputmode="numeric" data-cf="kcal" value="'+esc(c.kcal||"")+'" placeholder="opcional"></label>'+
+    '</div><div class="tiny" style="margin-top:14px">Intensidade</div><div class="ckops" style="margin-top:8px">';
+  INTENS.forEach(function(x){ h+='<button class="ckop'+(c.int===x[0]?' on':'')+'" data-act="cf" data-f="int" data-v="'+x[0]+'"><b style="font-size:13.5px">'+x[1]+'</b><span style="font-size:11px;font-weight:600;opacity:.85">'+x[2]+'</span></button>'; });
+  h+='</div><div class="tiny" style="margin-top:14px">Data</div><input type="date" class="cin" data-cf="dia" value="'+esc(c.dia||isoOf(Date.now()))+'" style="margin-top:6px">'+
+    '<div class="tiny" style="margin-top:14px">Anotação</div><textarea class="notatxt cin" data-cf="nota" rows="2" placeholder="Ex.: inclinação 8, velocidade 5,5">'+esc(c.nota||"")+'</textarea></div>'+
+    '<button class="btn pri full" style="padding:16px" data-act="csalva">Salvar cardio</button>'+
+    (c.id? '<button class="btn dan full" style="margin-top:10px" data-act="capaga">Apagar este registro</button>' : '');
+  return h;
+}
+function cardioSalvar(){
+  var c=state.cform||{}; if(!num(c.min)){ toast("Coloque a duração em minutos"); return; }
+  var d=c.dia? msOfISO(c.dia)+12*3600e3 : Date.now(); if(c.dia===isoOf(Date.now())) d=c.date&&isoOf(c.date)===c.dia? c.date : Date.now();
+  var reg={ id:c.id||uid(), tipo:c.tipo||"outro", min:num(c.min), km:num(c.km)||null, fc:Math.round(num(c.fc))||null,
+    kcal:Math.round(num(c.kcal))||null, int:c.int||null, nota:(c.nota||"").trim(), date:d };
+  DB.cardio=(DB.cardio||[]).filter(function(x){ return x.id!==reg.id; }); DB.cardio.push(reg);
+  DB.cardio.sort(function(a,b){ return b.date-a.date; });
+  var antes=cardioSemana().min-(c.id?0:reg.min), depois=cardioSemana().min; save();
+  state.cform=null; go("cardio","home"); toast("Cardio salvo");
+  if(antes<cardioMeta() && depois>=cardioMeta()){ confete(); jsay("Meta de cardio da semana batida! 🎉 Que fôlego!",true,6000); }
+  else jsay(["Coração forte, Ju! 💗","Mais um cardio pra conta! 🔥","Boa! Constância é tudo."][Math.floor(Math.random()*3)],true,3500);
 }
 /* ============================ PROGRESSO DA SESSÃO ============================ */
 function progressoSessao(){

@@ -2443,36 +2443,40 @@ function decor(){
 function jujuSVG(pose){
   var pele="#e8b48f", rosto="#eec29f", cabelo="#2e211b", top="#3B82F6", leg="#1f2937";
   var g='<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="146" rx="30" ry="4.5" fill="rgba(0,0,0,.25)"/>';
-  g+='<rect x="54" y="84" width="12" height="14" rx="4" fill="'+pele+'"/>'+
-    '<path d="M38 100 Q60 90 82 100 L86 124 Q60 130 34 124 Z" fill="'+top+'"/>'+
-    '<path d="M47 100 Q60 110 73 100" fill="none" stroke="#fff" stroke-width="2.4" opacity=".85"/>'+
+  g+='<path d="M46 80 L74 80 L80 98 L40 98 Z" fill="'+pele+'"/>'+
+    '<path d="M44 92 Q60 86 76 92 L96 100 Q60 92 24 100 Z" fill="'+pele+'"/>'+
+    '<circle cx="28" cy="103" r="10" fill="'+pele+'"/><circle cx="92" cy="103" r="10" fill="'+pele+'"/>'+
+    '<path d="M30 99 Q60 92 90 99 L84 126 Q60 132 36 126 Z" fill="'+top+'"/>'+
+    '<path d="M42 104 Q51 112 60 106 Q69 112 78 104" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2" stroke-linecap="round"/>'+
+    '<path d="M60 108 L60 124" stroke="rgba(0,0,0,.12)" stroke-width="1.6"/>'+
+    
     '<path d="M35 122 Q60 128 85 122 L88 138 Q60 144 32 138 Z" fill="'+leg+'"/>'+
     '<rect x="45" y="136" width="11" height="8" rx="4" fill="#fff"/><rect x="64" y="136" width="11" height="8" rx="4" fill="#fff"/>';
-  function arm(d){ return '<path d="'+d+'" fill="none" stroke="'+pele+'" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>'; }
-  function hal(x,y,r){ return '<g transform="translate('+x+' '+y+') rotate('+(r||0)+')"><rect x="-10" y="-2" width="20" height="4" rx="2" fill="#6b5560"/><rect x="-14" y="-7" width="6" height="14" rx="2" fill="#06B6D4"/><rect x="8" y="-7" width="6" height="14" rx="2" fill="#06B6D4"/></g>'; }
+  function arm(d){ return '<path d="'+d+'" fill="none" stroke="'+pele+'" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function hal(x,y,r){ return '<g transform="translate('+x+' '+y+') rotate('+(r||0)+')"><rect x="-13" y="-2.5" width="26" height="5" rx="2" fill="#6b5560"/><rect x="-19" y="-9" width="8" height="18" rx="2" fill="#06B6D4"/><rect x="11" y="-9" width="8" height="18" rx="2" fill="#06B6D4"/></g>'; }
   var back='', front='';
   if(pose==="levanta"){
     back+='<rect x="8" y="17" width="104" height="5" rx="2.5" fill="#8E8195"/><rect x="4" y="6" width="10" height="27" rx="3" fill="#3B82F6"/><rect x="12" y="10" width="6" height="19" rx="2" fill="#06B6D4"/>'+
       '<rect x="106" y="6" width="10" height="27" rx="3" fill="#3B82F6"/><rect x="102" y="10" width="6" height="19" rx="2" fill="#06B6D4"/>';
-    front+=arm("M40 102 Q22 76 28 22")+arm("M80 102 Q98 76 92 22");
+    front+=arm("M28 104 Q14 76 24 22")+arm("M92 104 Q106 76 96 22");
   } else if(pose==="biceps"||pose==="energia"){
-    front+=arm("M80 103 Q102 102 100 80")+'<circle cx="100" cy="77" r="5.5" fill="'+pele+'"/>';
-    front+= pose==="energia" ? arm("M40 103 Q18 102 20 80")+'<circle cx="20" cy="77" r="5.5" fill="'+pele+'"/>' : arm("M40 104 Q26 112 38 122");
+    front+=arm("M92 104 Q108 104 106 80")+'<ellipse cx="99" cy="92" rx="7" ry="6" fill="'+pele+'"/><circle cx="106" cy="76" r="8" fill="'+pele+'"/>';
+    front+= pose==="energia" ? arm("M28 104 Q12 104 14 80")+'<ellipse cx="21" cy="92" rx="7" ry="6" fill="'+pele+'"/><circle cx="14" cy="76" r="8" fill="'+pele+'"/>' : arm("M28 106 Q20 116 36 124");
     if(pose==="energia") front+='<path d="M8 40 l8 -14 -1 9 7 -1 -9 15 2 -9z" fill="#FFD166"/><path d="M104 36 l7 -12 -1 8 6 -1 -8 13 2 -8z" fill="#FFD166"/>';
     else front+='<path d="M106 66 q4 -4 8 0" fill="none" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/><path d="M108 58 q4 -4 8 0" fill="none" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>';
   } else if(pose==="tchau"){
-    front+=arm("M80 103 Q98 90 104 64")+'<circle cx="104" cy="60" r="6" fill="'+pele+'"/>'+arm("M40 104 Q26 114 32 126")+
+    front+=arm("M92 104 Q104 88 106 62")+'<circle cx="106" cy="57" r="8" fill="'+pele+'"/>'+arm("M28 106 Q20 116 26 128")+
       '<path d="M112 50 q5 3 4 9" fill="none" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/><path d="M96 48 q-3 -4 0 -9" fill="none" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>';
   } else if(pose==="trofeu"){
     back+='<path d="M46 4 h28 v10 q0 16 -14 18 q-14 -2 -14 -18z" fill="#FFD166"/><path d="M46 8 q-9 0 -8 7 q2 6 9 6" fill="none" stroke="#FFD166" stroke-width="3"/><path d="M74 8 q9 0 8 7 q-2 6 -9 6" fill="none" stroke="#FFD166" stroke-width="3"/>'+
       '<rect x="56" y="31" width="8" height="6" fill="#E9A93A"/><rect x="50" y="36" width="20" height="5" rx="2" fill="#E9A93A"/>';
-    front+=arm("M40 102 Q30 66 50 36")+arm("M80 102 Q90 66 70 36");
+    front+=arm("M28 104 Q24 64 48 36")+arm("M92 104 Q96 64 72 36");
   } else if(pose==="sono"){
-    front+=arm("M40 104 Q30 114 40 124")+arm("M80 104 Q92 112 82 122")+
+    front+=arm("M28 106 Q20 116 34 124")+arm("M92 106 Q100 116 86 124")+
       '<rect x="78" y="112" width="14" height="14" rx="3" fill="#fff"/><path d="M92 115 q6 1 0 8" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M82 108 q2 -4 0 -7 M87 108 q2 -4 0 -7" stroke="#cbbfc8" stroke-width="1.6" fill="none"/>'+
       '<text x="92" y="30" font-size="14" font-weight="800" fill="#06B6D4" font-family="Sora,sans-serif">z</text><text x="102" y="18" font-size="18" font-weight="800" fill="#06B6D4" font-family="Sora,sans-serif">Z</text>';
   } else { /* halter */
-    front+=arm("M83 106 Q97 110 98 94")+hal(98,90,0)+arm("M37 106 Q24 114 31 126");
+    front+=arm("M92 106 Q104 108 104 92")+hal(104,88,0)+arm("M28 106 Q20 116 26 128");
   }
   g+=back;
   g+='<ellipse cx="33" cy="64" rx="4" ry="6" fill="'+rosto+'"/><ellipse cx="87" cy="64" rx="4" ry="6" fill="'+rosto+'"/>'+

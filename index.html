@@ -1337,21 +1337,6 @@ function viewHome(){
       (pt.ultimo? 'último em '+fmtShort(pt.ultimo) : 'nunca registrado')+'</div></div>'+
       '<button class="btn pri sm" data-act="start" data-id="'+pt.plan.id+'">Iniciar</button></div></div>';
   }
-  var metas=(DB.metas||[]);
-  if(metas.length){
-    var noRitmo=0, atras=0, batidas=0;
-    metas.forEach(function(m){ var r=ritmoMeta(m);
-      if(r.indexOf("batida")>=0) batidas++; else if(r.indexOf("atrasada")>=0) atras++; else noRitmo++; });
-    h+='<button class="card tight" style="display:block;width:100%;text-align:left" data-act="irmetas">'+
-      '<div class="between"><div class="grow"><b style="font-size:14.5px">Objetivos</b>'+
-      '<div class="small muted">'+metas.length+' metas · '+noRitmo+' no ritmo'+
-      (atras?' · '+atras+' atrasada'+(atras>1?'s':''):'')+(batidas?' · '+batidas+' batida'+(batidas>1?'s':''):'')+
-      '</div></div><span class="muted">›</span></div></button>';
-  } else {
-    h+='<button class="card tight" style="display:block;width:100%;text-align:left" data-act="irmetas">'+
-      '<div class="between"><div class="grow"><b style="font-size:14.5px">Objetivos</b>'+
-      '<div class="small muted">nenhuma meta definida</div></div><span class="muted">›</span></div></button>';
-  }
   if(rs.n){
     h+='<div class="card tight"><div class="tiny">Esta semana</div>'+
       '<div class="stats" style="margin-top:8px"><div class="stat"><span class="tiny">Treinos</span><b>'+rs.n+'</b></div>'+

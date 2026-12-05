@@ -1917,7 +1917,9 @@ function viewSettings(){
     'dentro do navegador. Exporte de vez em quando para não perder nada e para levar os dados para outro celular.</p>'+
     '<div class="row-btns"><button class="btn pri" data-act="export">Exportar</button>'+
     '<button class="btn" data-act="import">Importar</button></div>'+
-    '<input type="file" id="fileIn" accept="application/json,.json" style="display:none"></div>';
+    '<input type="file" id="fileIn" accept="application/json,.json" style="display:none">'+
+    '<button class="lnk mini" style="margin-top:10px" data-act="colarbk">'+(state.colarBk?'fechar ▴':'Tenho o backup em texto (colar) ▾')+'</button>'+
+    (state.colarBk? '<textarea class="notatxt" id="bkin" rows="4" placeholder="Cole aqui o texto do backup" style="font-size:11px;margin-top:6px"></textarea><button class="btn pri full sm" data-act="restaurartxt">Restaurar backup colado</button>' : '')+'</div>';
   h+='<div class="card tight"><div class="between"><div class="grow"><h3 style="font-size:15px">Apagar tudo</h3>'+
     '<div class="small muted">Remove treinos e histórico deste aparelho.</div></div>'+
     '<button class="btn dan sm" data-act="wipe">Apagar</button></div></div>';
@@ -2257,6 +2259,8 @@ document.addEventListener("click",function(ev){
     DB.plans=DB.plans.filter(function(x){ return x.id!==state.param; }); save(); go("ajustes","home"); return; }
 
   if(act==="export"){ exportData(); return; }
+  if(act==="colarbk"){ state.colarBk=!state.colarBk; render(); return; }
+  if(act==="restaurartxt"){ var tx=($("#bkin")||{}).value||""; if(!tx.trim()){ toast("Cole o texto do backup"); return; } aplicaBackupTexto(tx.trim()); return; }
   if(act==="import"){ $("#fileIn").click(); return; }
   if(act==="wipe"){ if(!confirm("Apagar TODOS os treinos e o histórico deste aparelho?")) return;
     if(!confirm("Tem certeza? Exporte um backup antes se quiser guardar.")) return;
@@ -2328,21 +2332,20 @@ function exportData(){
   setTimeout(function(){ URL.revokeObjectURL(url); },1000);
   toast("Backup gerado");
 }
+function aplicaBackupTexto(txt){
+  try{
+    var data=JSON.parse(txt);
+    if(!data||!data.sessions) throw new Error("formato");
+    if(!confirm("Importar este backup? Os dados atuais deste aparelho serão substituídos.")) return;
+    DB={version:4,plans:data.plans||[],sessions:data.sessions||[],active:data.active||null,
+      medidas:data.medidas||[],ajustes:data.ajustes||[],metas:data.metas||[],cardio:data.cardio||[],
+      modos:data.modos||{},histImport:data.histImport||"2026-12-03",cardioMeta:data.cardioMeta||DB.cardioMeta,protocolos:data.protocolos||DB.protocolos,
+      cardioPlano:data.cardioPlano||DB.cardioPlano,bio:data.bio||DB.bio,desafiosOk:data.desafiosOk||{},deficit:data.deficit||0};
+    save(); go("treinar","home"); toast("Backup importado");
+  }catch(e){ alert("Não consegui ler este backup. Use um backup exportado pelo próprio app."); }
+}
 function importFile(file){
-  if(!file) return;
-  var r=new FileReader();
-  r.onload=function(){
-    try{
-      var data=JSON.parse(r.result);
-      if(!data||!data.sessions) throw new Error("formato");
-      if(!confirm("Importar este backup? Os dados atuais deste aparelho serão substituídos.")) return;
-      DB={version:4,plans:data.plans||[],sessions:data.sessions||[],active:data.active||null,
-        medidas:data.medidas||[],ajustes:data.ajustes||[],metas:data.metas||[],cardio:data.cardio||[],
-        modos:data.modos||{},histImport:data.histImport||"2026-12-03",cardioMeta:data.cardioMeta||145,protocolos:data.protocolos,cardioPlano:data.cardioPlano,bio:data.bio,desafiosOk:data.desafiosOk||{},deficit:data.deficit||0};
-      save(); go("treinar","home"); toast("Backup importado");
-    }catch(e){ alert("Não consegui ler este arquivo. Use um backup exportado pelo próprio app."); }
-  };
-  r.readAsText(file);
+  if(!file) return; var r=new FileReader(); r.onload=function(){ aplicaBackupTexto(r.result); }; r.readAsText(file);
 }
 
 /* ============================ FICHA ============================ */

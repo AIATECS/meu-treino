@@ -538,6 +538,20 @@ a.btn{text-decoration:none}
 .dicafoto{width:100%;max-height:230px;object-fit:contain;background:#fff;border-radius:16px;margin-top:12px;display:block}
 .kmot{background:var(--acc-soft);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.4}
 .ktab{width:100%;border-collapse:collapse;font-size:13px}.ktab th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:left;font-weight:700;padding:0 4px 6px}.ktab td{padding:8px 4px;border-top:1px solid var(--line)}.ktab .acc{color:var(--acc);font-size:15px}
+.chatwrap{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.cmsg{display:flex;align-items:flex-end;gap:8px}.cmsg.eu{justify-content:flex-end}
+.cav{width:38px;height:46px;flex:none;border-radius:14px;background:var(--acc-soft);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}.cav svg{width:38px;height:46px}
+.cbal{max-width:80%;padding:10px 13px;border-radius:18px;font-size:14.5px;line-height:1.45}
+.ela .cbal{background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:6px}
+.eu .cbal{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-bottom-right-radius:6px}
+.cacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.cqs{display:flex;flex-wrap:wrap;gap:7px;padding-left:46px}
+.cq{border:1px solid var(--acc);color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+.cdig{display:flex;gap:4px;padding:14px}.cdig i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:cdg 1s infinite}.cdig i:nth-child(2){animation-delay:.15s}.cdig i:nth-child(3){animation-delay:.3s}
+@keyframes cdg{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.chatbar{position:sticky;bottom:96px;display:flex;gap:8px;background:var(--bg);padding:10px 0 4px;z-index:5}.chatbar .txt{flex:1}.chatbar .btn{flex:none;padding:0 18px}
+.inchat .juju{display:none}
+.chatteaser{border-color:var(--acc)}
 .movbox{background:linear-gradient(160deg,rgba(255,79,139,.10),rgba(168,107,255,.08)),var(--card2);border:1px solid var(--line);border-radius:20px;padding:10px;margin:12px 0 4px}
 .movsvg{width:100%;height:auto;max-height:240px;display:block}
 .sjuju{width:52px;height:64px;flex:none}.sjuju svg{width:100%;height:100%;overflow:visible}
@@ -574,7 +588,7 @@ a.btn{text-decoration:none}
   <button data-tab="corpo"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 10.5l4-1 4 1M9.5 21l2.5-6 2.5 6"/></svg>Corpo</button>
   <button data-tab="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 12a8 8 0 0116 0 8 8 0 01-16 0z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>Ajustes</button>
 </nav>
-<div class="juju" id="juju"><div class="jbub" id="jbub" role="status" aria-live="polite"><button class="jx" id="jx" aria-label="Fechar">×</button><b>Juju · sua personal</b><p id="jtxt"></p><div class="jact" id="jact"><button id="jmore">Outra dica</button><button id="jhide">Esconder</button></div></div><button class="jbody" id="jbody" aria-label="Falar com a Juju"><svg viewBox="0 0 120 150" aria-hidden="true">
+<div class="juju" id="juju"><div class="jbub" id="jbub" role="status" aria-live="polite"><button class="jx" id="jx" aria-label="Fechar">×</button><b>Juju · sua personal</b><p id="jtxt"></p><div class="jact" id="jact"><button id="jchat">💬 Conversar</button><button id="jmore">Outra dica</button><button id="jhide">Esconder</button></div></div><button class="jbody" id="jbody" aria-label="Falar com a Juju"><svg viewBox="0 0 120 150" aria-hidden="true">
  <ellipse cx="60" cy="144" rx="28" ry="5" fill="rgba(90,20,50,.14)"/>
  <path d="M88 40 Q104 52 96 78 Q92 66 84 58Z" fill="#5a3a2a"/>
  <rect x="54" y="84" width="12" height="14" rx="4" fill="#f2c9a8"/>
@@ -1272,7 +1286,7 @@ function header(){
   if(state.screen!=="home"){
     var t = state.screen==="detail" ? "Detalhe do treino" : state.screen==="medir" ? "Nova medição" :
             state.screen==="metas" ? "Objetivos" : state.screen==="novameta" ? "Nova meta" :
-            state.screen==="recordes" ? "Recordes" : state.screen==="checkin" ? "Antes de começar" : state.screen==="preview" ? "Ver treino" : state.screen==="cardionovo" ? (state.param?"Editar cardio":"Registrar cardio") : state.screen==="cardioplay" ? "Cardio guiado" : state.screen==="bionovo" ? "Nova bioimpedância" : state.screen==="desafios" ? "Desafios da Juju" : state.screen==="exevo" ? esc(state.param||"Exercício") : state.screen==="relatorio" ? "Relatório da semana" : state.screen==="protoedit" ? "Editar protocolo" : "Editar treino";
+            state.screen==="recordes" ? "Recordes" : state.screen==="checkin" ? "Antes de começar" : state.screen==="preview" ? "Ver treino" : state.screen==="cardionovo" ? (state.param?"Editar cardio":"Registrar cardio") : state.screen==="cardioplay" ? "Cardio guiado" : state.screen==="bionovo" ? "Nova bioimpedância" : state.screen==="desafios" ? "Desafios da Juju" : state.screen==="chat" ? "Papo com a Juju 💬" : state.screen==="exevo" ? esc(state.param||"Exercício") : state.screen==="relatorio" ? "Relatório da semana" : state.screen==="protoedit" ? "Editar protocolo" : "Editar treino";
     return '<button class="back" data-act="back">‹</button><h1>'+t+'</h1>';
   }
   var titles={treinar:"Meu Treino",historico:"Histórico",evolucao:"Evolução",cardio:"Cardio",corpo:"Bioimpedância",medidas:"Medidas",ajustes:"Ajustes"};
@@ -1296,6 +1310,7 @@ function body(){
   if(state.screen==="desafios") return warn+viewDesafios();
   if(state.screen==="exevo") return warn+viewExEvo(state.param);
   if(state.screen==="relatorio") return warn+viewRelatorio();
+  if(state.screen==="chat") return warn+viewChat();
   if(state.screen==="protoedit") return warn+viewProtoEdit(state.param);
   if(state.tab==="treinar") return warn+viewHome();
   if(state.tab==="historico") return warn+viewHistory();
@@ -1391,6 +1406,7 @@ function viewHome(){
       '<div class="stat"><span class="tiny">Volume</span><b>'+Math.round(rs.vol/100)/10+'<span class="tiny"> t</span></b></div></div></div>';
   }
   var dw=new Date().getDay(), semRel = (dw===1||dw===2)? inicioSemana(Date.now())-7*864e5 : inicioSemana(Date.now());
+  if(!MASC) h+='<button class="relteaser chatteaser" data-act="chat"><span class="re">💬</span><div class="grow"><b>Conversar com a Juju</b><div class="small muted">Dorzinha, cansaço, dúvida do treino… me conta!</div></div><span class="chev">›</span></button>';
   h+='<button class="relteaser" data-act="relatorio" data-v="'+semRel+'"><span class="re">📊</span><div class="grow"><b>'+(dw===0||dw===1||dw===2?'Seu relatório da semana está pronto!':'Relatório da semana')+'</b>'+
     '<div class="small muted">'+(dw===1||dw===2?'Semana passada':'Semana atual')+' · treinos, cardio, recordes e gordura estimada</div></div><span class="chev">›</span></button>';
   h+=blocoDesafios();
@@ -1972,6 +1988,8 @@ function afterRender(){
   if(state.tab==="cardio") crPinta();
   document.body.classList.toggle("insession", state.screen==="session" || state.screen==="checkin");
   if(state.tab==="treinar" && state.screen==="home") jOla();
+  document.body.classList.toggle("inchat", state.screen==="chat");
+  if(state.screen==="chat") chatDepois();
   if(tmrInt){ clearInterval(tmrInt); tmrInt=null; }
   if(state.screen!=="session") tmrPara();
   if(state.screen==="session" && DB.active){
@@ -2087,6 +2105,10 @@ document.addEventListener("click",function(ev){
     itb.sets.forEach(function(x){ if((x.tipo||"F")==="F" && !(num(x.r)>0)) x.w=nw; }); save(); var sh2=$("#sheet"); if(sh2) sh2.className=""; render();
     toast("Séries restantes com "+fmtW(nw)+" kg"); jsay("Boa decisão! Execução perfeita com "+fmtW(nw)+" kg vale mais que roubar na carga. Na próxima a gente tenta de novo. 💪",true,6000); return; }
   if(act==="dica"){ abreDica(b.dataset.n); return; }
+  if(act==="chat"){ go("treinar","chat"); return; }
+  if(act==="chatq"){ state.chatFoco=false; chatEnvia(b.dataset.q); return; }
+  if(act==="chatsend"){ var ci=$("#chatin"); state.chatFoco=true; if(ci) chatEnvia(ci.value); return; }
+  if(act==="chatacao"){ chatAcao(b.dataset.a); return; }
   if(act==="fechasheet"){ var sh=$("#sheet"); if(sh) sh.className=""; return; }
   if(act==="vaidesafios"){ go("treinar","desafios"); return; }
   if(act==="relatorio"){ go("treinar","relatorio",b.dataset.v||null); return; }
@@ -3318,6 +3340,144 @@ function blocoAjusteLesoes(){
     h+='<div class="lesrow"><span class="grow">'+p[1]+'</span>'+[["0","Nada"],["1","Leve"],["2","Forte"]].map(function(o){ return '<button class="rchip'+(String(v)===o[0]?' on':'')+'" data-act="lesset" data-k="'+p[0]+'" data-v="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>'; });
   return h+'</div>';
 }
+/* ============================ CHAT COM A JUJU ============================ */
+function semAc(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function chatLista(){ if(!DB.chat) DB.chat=[]; return DB.chat; }
+var CHAT_CTX={};
+var PARTES=[
+ {k:"gluteo",re:/glute|bumbum|bunda|dobrinha|prega|popo/,nome:"glúteo",
+  musc:"Essa dorzinha no glúteo, e principalmente na dobrinha (onde o bumbum encontra a coxa), aparece muito depois de stiff, agachamento, búlgaro e elevação pélvica. É o glúteo e o começo do posterior de coxa avisando que trabalharam pesado. <b>Isso aí é o caminho para o glúteo crescer!</b> 🍑🔥",
+  evita:/stiff|rdl|terra|bom dia|good morning|bulgaro|afundo|passada|agach|step/, nomeEvita:"stiff, terra, búlgaro e agachamento profundo",
+  dicas:["Caminhada leve ou 10 min de elíptico soltam o glúteo e aliviam a dor","Alongue com calma: deitada, cruze o tornozelo sobre o joelho e puxe a perna (posição do 4), 30 s de cada lado","Bolsa de água morna 15 min ajuda a relaxar","Hoje vale um treino de superiores ou cardio leve e deixar o glúteo descansar 48 h"],
+  alerta:"Se for uma <b>pontada</b> bem na dobrinha, que piora quando você fica muito tempo sentada ou quando estica a perna para frente, e que dura mais de 1 semana, pode ser o tendão do posterior. Aí é bom passar num fisioterapeuta."},
+ {k:"posterior",re:/posterior|isquio|atras da coxa/,nome:"posterior de coxa",
+  musc:"Posterior dolorido costuma vir de stiff, flexora e terra. Sinal de músculo bem estimulado, e posterior forte ainda empina o bumbum. 😉",
+  evita:/stiff|rdl|terra|flexora|bom dia|good morning/, nomeEvita:"stiff, terra e flexora",
+  dicas:["Caminhada leve ajuda a circulação","Alongue sem forçar: perna esticada num degrau, tronco reto, 30 s","No próximo treino, aqueça bem com 1 série leve antes do stiff"],
+  alerta:"Se doeu de repente durante o exercício, com fisgada ou estalo, ou se apareceu roxo, pare e procure um médico ou fisioterapeuta."},
+ {k:"coxa",re:/coxa|quadricep/,nome:"coxa",musc:"Coxa doendo depois do dia de perna é clássico: leg press, extensora e búlgaro fizeram o trabalho deles. 💪",
+  evita:/agach|leg|extensora|bulgaro|afundo|passada|hack|step/,nomeEvita:"agachamento, leg press e extensora",
+  dicas:["Elíptico leve 10–15 min alivia muito","Alongue a frente da coxa em pé, puxando o pé para trás, 30 s","Hidratação e proteína ajudam a recuperar"],alerta:"Se a dor for no joelho, e não no músculo, me conta que é outro caso."},
+ {k:"joelho",re:/joelho/,ponto:"joelho",nome:"joelho",musc:"Joelho é articulação, então dor nele é diferente de dor muscular: merece mais cuidado.",
+  evita:/agach|leg|extensora|bulgaro|afundo|passada|hack|step|salto|pular/,nomeEvita:"agachamento profundo, extensora pesada, afundo e saltos",
+  dicas:["Reduza a amplitude: desça só até onde não dói","Prefira cadeira flexora, elevação pélvica e abdutora, que poupam o joelho","No cardio, troque escada por elíptico com resistência baixa"],alerta:"Se o joelho inchar, travar, falsear ou doer ao subir escada no dia a dia, procure um ortopedista ou fisioterapeuta."},
+ {k:"lombar",re:/lombar|coluna|costas baixa|lombo|fim das costas/,ponto:"lombar",nome:"lombar",musc:"Lombar dolorida às vezes vem do stiff, terra ou agachamento, quando o abdômen não ficou firme.",
+  evita:/stiff|rdl|terra|agach|bom dia|good morning|remada curvada|hack/,nomeEvita:"stiff, terra e agachamento livre",
+  dicas:["Prancha e ponte de glúteo leves fortalecem a região","Calor local 15 min relaxa","No treino: abdômen sempre contraído e coluna neutra, sem arredondar"],alerta:"Se a dor descer pela perna, formigar ou dormir, procure um médico."},
+ {k:"ombro",re:/ombro/,ponto:"ombro_e",nome:"ombro",musc:"Ombro dolorido pode ser só músculo (depois de desenvolvimento ou elevação lateral) ou irritação da articulação.",
+  evita:/desenvolvimento|elevacao lateral|supino|crucifixo|puxada|remada alta|arnold/,nomeEvita:"desenvolvimento, elevação lateral e supino",
+  dicas:["Use cargas menores e sem passar da linha do ombro","Prefira pegada neutra","Escápulas para trás e para baixo em todos os exercícios"],alerta:"Se doer à noite ou ao levantar o braço no dia a dia, vale ir a um fisioterapeuta."},
+ {k:"cotovelo",re:/cotovelo/,ponto:"cotovelo_e",nome:"cotovelo",musc:"Cotovelo dói mais com rosca e tríceps e com pegada muito apertada.",
+  evita:/rosca|triceps|supino|puxada|remada/,nomeEvita:"rosca e tríceps",
+  dicas:["Segure a barra firme, mas sem esmagar","Pegada neutra sempre que der","Não trave o cotovelo no fim do movimento"],alerta:"Se a dor persistir por semanas, procure um fisioterapeuta."},
+ {k:"punho",re:/punho|pulso/,ponto:"punho",nome:"punho",musc:"Punho costuma reclamar no supino, flexão e com halteres pesados.",evita:/supino|flexao|prancha|rosca/,nomeEvita:"supino e flexões",
+  dicas:["Mantenha o punho reto, alinhado com o antebraço","Use munhequeira nos exercícios pesados"],alerta:"Se inchar ou formigar, procure um médico."},
+ {k:"panturrilha",re:/panturrilha|batata da perna/,nome:"panturrilha",musc:"Panturrilha dolorida é sinal de que a amplitude foi boa no exercício. 👏",evita:/panturrilha|escada|step|corrida/,nomeEvita:"panturrilha e escada",
+  dicas:["Alongue na parede com o calcanhar no chão, 30 s","Caminhada leve ajuda"],alerta:"Se a panturrilha estiver inchada, quente e vermelha, procure um médico logo."},
+ {k:"abdomen",re:/abdom|barriga|tanquinho/,nome:"abdômen",musc:"Abdômen dolorido é ótimo sinal de que ele trabalhou. Quase dá para sentir o tanquinho chegando. 😄",evita:/abdominal|prancha|crunch/,nomeEvita:"abdominais",
+  dicas:["Dá para treinar o resto normalmente","Respire fundo e alongue deitada de barriga para baixo, apoiando nos cotovelos"],alerta:"Se a dor for aguda e do lado direito embaixo, ou vier com febre, procure um médico."},
+ {k:"costas",re:/costas|dorsal|escapula/,nome:"costas",musc:"Costas doloridas depois de puxada e remada é músculo estimulado. Postura mais bonita vindo aí!",evita:/puxada|remada|pulldown|barra/,nomeEvita:"puxada e remada",
+  dicas:["Gire os ombros para trás devagar, 10 vezes","Calor local relaxa"],alerta:"Se a dor for na coluna, e não no músculo, ou irradiar, procure um médico."}
+];
+function exsQueEvitar(re){ var pt=proximoTreino(); if(!pt||!re) return [];
+  return pt.plan.exercises.filter(function(e){ return re.test(semAc(e.name)); }).map(function(e){ return e.name; }); }
+function chips(arr){ return arr; }
+function jujuResponde(txt){
+  var n=semAc(txt).trim(), pt=proximoTreino(), nome="Ju";
+  var dorRe=/do[ie]|doendo|dolorid|\bdor\b|dores|incomod|machuc|fisgad|pontada|travad|inflam|lesao|tendin|latej|quei?mando/;
+  var alerta=/inchad|inchou|roxo|hematoma|formig|dormente|estalo|estalou|nao consigo (andar|mexer|dobrar|levantar)|mancando|febre|piorando muito/;
+  var parte=null; PARTES.forEach(function(p){ if(!parte && p.re.test(n)) parte=p; });
+  // resposta à intensidade da dor
+  if(CHAT_CTX.esperaDor){
+    var m=n.match(/\b(10|[0-9])\b/), v=m?+m[1]:(/forte|muito|demais|insuport/.test(n)?8:/media|mais ou menos|moderad/.test(n)?5:/leve|pouc|fraquinh|so um pouco/.test(n)?2:null);
+    if(v!=null){ var p0=CHAT_CTX.esperaDor; CHAT_CTX.esperaDor=null; return respDor(p0,v,alerta.test(n)); }
+  }
+  if(parte && (dorRe.test(n) || /dobrinha/.test(n))){
+    if(alerta.test(n)) return respDor(parte,8,true);
+    CHAT_CTX.esperaDor=parte;
+    return {t:"Ah, "+nome+", entendi! 🤗 "+parte.musc+"<br><br>Me conta: <b>de 0 a 10, quanto está doendo?</b>",q:["Leve (2)","Média (5)","Forte (8)"]};
+  }
+  if(/(crescer|aumentar|empinar|maior|volume|durinho).*(glute|bumbum|bunda)|(glute|bumbum|bunda).*(crescer|aumentar|empinar|maior|volume)/.test(n))
+    return {t:"Bumbum crescendo é o nosso projeto! 🍑 Minhas regras de ouro:<br>• <b>Progressão:</b> quando fizer todas as reps com boa técnica, sobe um pouquinho a carga<br>• <b>Amplitude:</b> desça bem no búlgaro e no stiff, que é onde o glúteo alonga e mais cresce<br>• <b>Contração:</b> segure 1 s no topo da elevação pélvica, apertando forte<br>• <b>Proteína:</b> uns 1,6 g por kg por dia (pra você, uns 90 g)<br>• <b>Sono:</b> é dormindo que ele cresce!<br>• <b>Constância:</b> resultado visível vem de 2 a 3 meses de treino certinho. Você está no caminho! 💖",q:["Qual meu treino hoje?","Estou com dor no glúteo"]};
+  if(dorRe.test(n)) { CHAT_CTX.esperaParte=true; return {t:"Poxa, sinto muito! 😟 Onde está doendo?",q:["Glúteo","Coxa","Joelho","Lombar","Ombro","Panturrilha"]}; }
+  if(CHAT_CTX.esperaParte && parte){ CHAT_CTX.esperaParte=false; CHAT_CTX.esperaDor=parte; return {t:parte.musc+"<br><br><b>De 0 a 10, quanto está doendo?</b>",q:["Leve (2)","Média (5)","Forte (8)"]}; }
+  if(/menstru|colica|tpm|naqueles dias|regra|inchada/.test(n))
+    return {t:"Nesses dias o corpo pede carinho, e tudo bem! 🌸<br>• Treinar leve costuma <b>aliviar a cólica</b>: cardio leve e exercícios sem muita carga<br>• Se estiver muito ruim, descanse sem culpa: um dia não apaga sua evolução<br>• Retenção de líquido aumenta o peso na balança e na bio. Não se assuste, passa em poucos dias<br>• Água, chá e um chocolate amargo também valem 😉",q:["Quero um treino leve hoje","Obrigada, Juju"]};
+  if(/cansad|exaust|sem energia|desanimad|dormi mal|sono|preguica|sem vontade|sem animo|esgotad/.test(n))
+    return {t:"Te entendo, "+nome+"! 💛 Dia cansado também é dia de vitória se você aparecer.<br>Proposta: faz o treino em <b>modo leve</b>, com menos séries e carga um pouco menor. Se depois de 10 minutos animar, segue normal. Se não, você fez o que deu, e isso é constância!",q:["Quero um treino leve hoje","Qual meu treino hoje?"],a:pt?[["Começar no modo leve","checkin"]]:null};
+  if(/treino leve|modo leve/.test(n) && pt)
+    return {t:"Fechado! No check-in, escolha energia <b>baixa</b> que eu ajusto as cargas para você. 💪",a:[["Abrir o check-in","checkin"]]};
+  if(/treino (de )?hoje|qual (o )?(meu )?treino|o que (eu )?(vou )?treinar|que treino|proximo treino/.test(n)){
+    if(!pt) return {t:"Você ainda não tem treinos cadastrados."};
+    var ex=pt.plan.exercises.map(function(e){ return e.name; });
+    var ph=(typeof protoHoje==="function")?protoHoje():null;
+    return {t:"Hoje é dia de <b>"+esc(pt.plan.name)+"</b>! 🔥<br>• "+ex.map(esc).join("<br>• ")+(ph?"<br><br>E depois, o cardio <b>"+esc(ph.nome)+"</b> ("+Math.round(durTotal(expande(ph))/60)+" min).":"")+"<br><br>Bora?",a:[["Ver o treino","preview"]]};
+  }
+  if(/cardio|eliptico|esteira|escada/.test(n)){
+    var p2=(typeof protoHoje==="function")?protoHoje():null;
+    return {t:p2?"O cardio de hoje é o <b>"+esc(p2.nome)+"</b>: "+Math.round(durTotal(expande(p2))/60)+" min no "+esc(equipNome(p2.equip).toLowerCase())+". Ele queima gordura sem roubar a energia do glúteo. 😉":"Hoje está livre de cardio. Descanso também faz parte!",a:p2?[["Ir para o cardio","cardio"]]:null};
+  }
+  if(/fome|dieta|comi|comer|proteina|doce|chocolate|jaquei|besteira|calori|lanche/.test(n))
+    return {t:"Comida também é treino! 🥗<br>• Proteína em todas as refeições (ovo, frango, iogurte, whey) ajuda o glúteo a crescer<br>• Jacou? Zero culpa: a próxima refeição já volta ao normal. O que conta é a semana, não um dia<br>• Fome à noite costuma ser pouca proteína ou pouca água durante o dia",q:["Como crescer o glúteo?","Qual meu treino hoje?"]};
+  if(/consegui|bati|recorde|subi (a )?carga|feliz|orgulh|arrasei|terminei|fiz o treino/.test(n))
+    return {t:"AAAAH QUE ORGULHO! 🎉🍑 É assim que o bumbum cresce: um treino de cada vez. Registra tudo no app que eu fico de olho na sua evolução!",q:["Como crescer o glúteo?"]};
+  if(/evolu|resultado|progresso|gordura|como estou|bio|peso/.test(n)){
+    var b=(DB.bio||[]).slice(-1)[0], s7=DB.sessions.filter(function(s){ return s.date>Date.now()-7*864e5; }).length;
+    return {t:(b?"Na sua última bioimpedância: <b>"+fmtW(b.gord)+"% de gordura</b> e "+fmtW(b.musc)+" kg de músculo. ":"")+"Nos últimos 7 dias foram <b>"+s7+" treino"+(s7===1?"":"s")+"</b>. "+(s7>=3?"Tá voando! 🚀":"Bora manter a constância, que é ela que traz resultado. 💪")+" A tabela de progressão fica na aba Corpo.",a:[["Ver minha evolução","corpo"]]};
+  }
+  if(/obrigad|valeu|brigad|amei|te amo|voce e demais/.test(n)) return {t:"Imagina! Tô sempre aqui com você. 💖 Bora fazer esse glúteo crescer!"};
+  if(/^(oi|ola|oie|bom dia|boa tarde|boa noite|e ai|eai|hey)/.test(n)) return {t:"Oii, "+nome+"! 😍 Como você está hoje? Me conta como está o corpo, se tem alguma dorzinha, como está a energia…",q:["Estou com dor no glúteo","Estou cansada","Qual meu treino hoje?","Como crescer o glúteo?"]};
+  if(/tchau|ate amanha|boa noite juju|fui/.test(n)) return {t:"Tchau, "+nome+"! Descansa bem que amanhã tem mais. 😘"};
+  return {t:"Hmm, essa eu ainda não sei responder direitinho. 🙈 Mas posso te ajudar com dores, cansaço, treino do dia, cardio, alimentação e dicas para crescer o glúteo!",q:["Estou com dor no glúteo","Qual meu treino hoje?","Como crescer o glúteo?"]};
+}
+function respDor(p,v,flag){
+  var lst=exsQueEvitar(p.evita), dic=p.dicas.slice(0,3).map(function(d){ return "• "+d; }).join("<br>"), acoes=[];
+  if(flag || v>=7){
+    if(p.ponto) acoes.push(["Registrar em Dores e lesões","lesao:"+p.ponto+":2"]);
+    return {t:"Opa, "+(flag?"isso que você descreveu":"dor "+v+" de 10")+" já não é a dorzinha boa de treino. ⚠️<br>Hoje <b>não treine "+p.nome+"</b>: descanse a região e, se precisar, use gelo 15 min. "+p.alerta+"<br><br>Se não melhorar em 2 ou 3 dias, procure um médico ou fisioterapeuta. Eu não substituo um profissional, tá? 💛",a:acoes,q:["Quero um treino leve hoje"]};
+  }
+  if(v<=3) return {t:"Dor "+v+" de 10 é aquela <b>dorzinha boa</b>, sinal de que o músculo foi bem estimulado! 🙌 Pode treinar normalmente, só aquece bem antes.<br><br>"+dic+"<br><br><span class='small muted'>"+p.alerta+"</span>",q:["Como crescer o glúteo?","Obrigada, Juju"]};
+  if(p.ponto) acoes.push(["Registrar em Dores e lesões","lesao:"+p.ponto+":1"]);
+  return {t:"Dor "+v+" de 10: dá para treinar, mas com jeitinho. 😉"+(lst.length?"<br>No seu próximo treino, <b>"+lst.map(esc).join(", ")+"</b> pega"+(lst.length>1?"m":"")+" bem essa região: faça com uns <b>30% a menos de carga</b> e sem forçar a amplitude, ou pule hoje.":"<br>Evite hoje "+p.nomeEvita+", ou faça com bem menos carga.")+"<br><br>"+dic+"<br><br><span class='small muted'>"+p.alerta+"</span>",a:acoes,q:["Obrigada, Juju","Qual meu treino hoje?"]};
+}
+function chatEnvia(txt){
+  txt=String(txt||"").trim(); if(!txt) return;
+  var L=chatLista(); L.push({de:"u",t:txt,ts:Date.now()}); state.chatDigit=true; save(); render();
+  setTimeout(function(){
+    var r=jujuResponde(txt); L.push({de:"j",t:r.t,q:r.q||null,a:r.a||null,ts:Date.now()});
+    while(L.length>80) L.shift(); state.chatDigit=false; save(); if(state.screen==="chat") render();
+  }, 650+Math.random()*500);
+}
+function viewChat(){
+  var L=chatLista(), h='<div class="chatwrap" id="chatwrap">';
+  if(!L.length) L.push({de:"j",t:"Oii, Ju! 😍 Aqui é a Juju. Me conta como está o corpo hoje: alguma dorzinha, cansaço, dúvida do treino? Bora bater um papo!",q:["Meu glúteo está doendo na dobrinha","Estou cansada","Qual meu treino hoje?","Como crescer o glúteo?"],ts:Date.now()});
+  L.forEach(function(m,i){
+    if(m.de==="u") h+='<div class="cmsg eu"><div class="cbal">'+esc(m.t)+'</div></div>';
+    else{
+      h+='<div class="cmsg ela"><div class="cav">'+jujuSVG("tchau")+'</div><div class="cbal">'+m.t+
+        (m.a&&m.a.length? '<div class="cacts">'+m.a.map(function(a){ return '<button class="btn pri sm" data-act="chatacao" data-a="'+esc(a[1])+'">'+esc(a[0])+'</button>'; }).join('')+'</div>':'')+'</div></div>';
+      if(i===L.length-1 && m.q && !state.chatDigit) h+='<div class="cqs">'+m.q.map(function(q){ return '<button class="cq" data-act="chatq" data-q="'+esc(q)+'">'+esc(q)+'</button>'; }).join('')+'</div>';
+    }
+  });
+  if(state.chatDigit) h+='<div class="cmsg ela"><div class="cav">'+jujuSVG("tchau")+'</div><div class="cbal cdig"><i></i><i></i><i></i></div></div>';
+  h+='</div><div class="chatbar"><input id="chatin" class="txt" placeholder="Escreva para a Juju…" autocomplete="off"><button class="btn pri" data-act="chatsend" aria-label="Enviar">➤</button></div>'+
+    '<div class="tiny muted" style="text-align:center;margin:6px 0 0">A Juju dá dicas gerais e não substitui médico ou fisioterapeuta.</div>';
+  return h;
+}
+function chatAcao(a){
+  var pt=proximoTreino();
+  if(a==="checkin"&&pt){ go("treinar","checkin",pt.plan.id); return; }
+  if(a==="preview"&&pt){ go("treinar","preview",pt.plan.id); return; }
+  if(a==="cardio"){ go("cardio","home"); return; }
+  if(a==="corpo"){ go("corpo","home"); return; }
+  if(a.indexOf("lesao:")===0){ var pp=a.split(":"); if(!DB.lesoes) DB.lesoes={}; DB.lesoes[pp[1]]=Math.max(DB.lesoes[pp[1]]||0,+pp[2]); save();
+    chatLista().push({de:"j",t:"Anotado em <b>Dores e lesões</b>! ✅ Agora eu aviso nos exercícios que pegam essa região. Quando melhorar, é só tirar lá em Ajustes.",ts:Date.now()}); save(); render(); return; }
+}
+function chatDepois(){
+  var w=$("#chatwrap"); if(w) window.scrollTo(0,document.body.scrollHeight);
+  var i=$("#chatin"); if(i){ i.onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); chatEnvia(i.value); } }; if(state.chatFoco) i.focus(); }
+}
+
 /* ============================ PERSONAL FAZENDO O EXERCÍCIO (animação) ============================ */
 var MASC=false;
 var FOTOS={};
@@ -3619,6 +3779,7 @@ function confete(){
   $("#jbody").addEventListener("click",function(){ var b=$("#jbub");
     if(b.classList.contains("on")){ b.classList.remove("on"); return; }
     jsay(Math.random()<.5? jStatus() : "Dica: "+DICAS_TREINO[jj.i++%DICAS_TREINO.length],true); });
+  if($("#jchat")) $("#jchat").addEventListener("click",function(){ $("#jbub").classList.remove("on"); go("treinar","chat"); });
   $("#jmore").addEventListener("click",function(){ jsay("Dica: "+DICAS_TREINO[jj.i++%DICAS_TREINO.length],true); });
   $("#jx").addEventListener("click",function(){ $("#jbub").classList.remove("on"); clearTimeout(jj.t); });
   $("#jhide").addEventListener("click",function(){ setJ(false); toast("A Juju foi descansar. Toque em Juju para chamar."); });

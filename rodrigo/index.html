@@ -2455,6 +2455,16 @@ function calistPlans(){
     ex("Elevação de joelhos deitado","Abdômen","1xF","6–8",null,null)
   ]}];
 }
+function abdPlans(){
+  return [
+  { id:"bA", ficha:"abd", name:"Treino Abdômen", exercises:[
+    ex("Abdominal reverso","Abdômen inferior","2xF","10–12",null,null,"Pode fazer depois da academia ou em casa, 2 a 3 vezes por semana. Descanso de 45–60 s."),
+    ex("Abdominal no banco declinado","Abdômen","2xF","10–12",null,null,"Mãos cruzadas no peito, não atrás da cabeça: poupa ombros e pescoço."),
+    ex("Abdominal lateral deitado","Oblíquos","2xF","10–12 por lado",null,null),
+    ex("Elevação de joelhos deitado","Abdômen inferior","2xF","10–12",null,null,"Lombar sempre colada no chão."),
+    ex("Prancha","Core","2xF","20–40 s",null,null,"Registre os segundos no campo de reps. Se o cotovelo ou o ombro doer, apoie os joelhos no chão.")
+  ]}];
+}
 var PLANO_CARDIO={academia:{1:"A",2:"A",3:"C",4:"D",5:"A",6:"S",0:"R"}, calistenia:{1:"A",2:"A",3:"C",4:"C",5:"D",6:"S",0:"R"}};
 function modoTreino(){ return DB.modo||"academia"; }
 function setModo(m){
@@ -2462,13 +2472,14 @@ function setModo(m){
   if(DB.active){ toast("Termine o treino em andamento antes de trocar"); return; }
   if(!DB.fichas) DB.fichas={};
   DB.fichas[modoTreino()]=DB.plans;
-  DB.plans=DB.fichas[m] || (m==="calistenia"?calistPlans():fichaPlans());
-  DB.modo=m; DB.cardioPlano=Object.assign({},PLANO_CARDIO[m]); save(); render();
-  toast(m==="calistenia"?"Treino calistenia 🤸":"Treino academia 🏋️");
+  DB.plans=DB.fichas[m] || (m==="calistenia"?calistPlans():m==="abdomen"?abdPlans():fichaPlans());
+  DB.modo=m; if(PLANO_CARDIO[m]) DB.cardioPlano=Object.assign({},PLANO_CARDIO[m]); save(); render();
+  toast(m==="calistenia"?"Treino calistenia 🤸":m==="abdomen"?"Treino abdômen 🔥":"Treino academia 🏋️");
 }
 function blocoModo(){
   var m=modoTreino();
-  return '<div class="seg" style="margin-bottom:12px"><button class="'+(m==="academia"?"on":"")+'" data-act="modo" data-m="academia">🏋️ Treino academia</button><button class="'+(m==="calistenia"?"on":"")+'" data-act="modo" data-m="calistenia">🤸 Treino calistenia</button></div>'+
+  return '<div class="seg" style="margin-bottom:12px"><button class="'+(m==="academia"?"on":"")+'" data-act="modo" data-m="academia">🏋️ Academia</button><button class="'+(m==="calistenia"?"on":"")+'" data-act="modo" data-m="calistenia">🤸 Calistenia</button><button class="'+(m==="abdomen"?"on":"")+'" data-act="modo" data-m="abdomen">🔥 Abdômen</button></div>'+
+    (m==="abdomen"?'<div class="small muted" style="margin:-4px 2px 12px">Treino rápido de 15 minutos. Faça depois da academia ou em casa, 2 a 3 vezes por semana. O cardio da semana continua o mesmo.</div>':'')+
     (m==="calistenia"?'<div class="small muted" style="margin:-4px 2px 12px">Ficha alternativa: use no lugar da academia, não as duas na mesma semana. Quinta é recuperação ativa (só esteira leve).</div>':'');
 }
 function cardioRodrigo(){ return [

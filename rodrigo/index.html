@@ -587,7 +587,7 @@ a.btn{text-decoration:none}
  <path d="M37 106 Q24 114 31 126" fill="none" stroke="#f2c9a8" stroke-width="7" stroke-linecap="round"/>
  
  <ellipse cx="60" cy="62" rx="27" ry="28" fill="#f6d2b4"/>
- <path d="M44 40 Q54 33 66 35" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+ <path d="M33 54 Q32 30 60 32 Q88 30 87 54 Q80 44 60 43 Q40 44 33 54Z" fill="#1c1917" opacity=".85"/>
  <path d="M32 46 Q60 34 88 46" fill="none" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
  <g class="jeyes"><ellipse cx="49" cy="64" rx="3.6" ry="4.6" fill="#2b1d16"/><ellipse cx="71" cy="64" rx="3.6" ry="4.6" fill="#2b1d16"/><circle cx="50.3" cy="62.4" r="1.3" fill="#fff"/><circle cx="72.3" cy="62.4" r="1.3" fill="#fff"/></g>
  <ellipse cx="42" cy="73" rx="5" ry="3" fill="#f29ab4" opacity=".7"/><ellipse cx="78" cy="73" rx="5" ry="3" fill="#f29ab4" opacity=".7"/>
@@ -2548,7 +2548,7 @@ function jujuSVG(pose){
     
     '<path d="M35 122 Q60 128 85 122 L88 138 Q60 144 32 138 Z" fill="'+leg+'"/>'+
     '<rect x="45" y="136" width="11" height="8" rx="4" fill="#fff"/><rect x="64" y="136" width="11" height="8" rx="4" fill="#fff"/>';
-  function arm(d){ return '<path d="'+d+'" fill="none" stroke="'+pele+'" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function arm(d){ return '<path d="'+d+'" fill="none" stroke="'+pele+'" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>'; }
   function hal(x,y,r){ return '<g transform="translate('+x+' '+y+') rotate('+(r||0)+')"><rect x="-13" y="-2.5" width="26" height="5" rx="2" fill="#6b5560"/><rect x="-19" y="-9" width="8" height="18" rx="2" fill="#06B6D4"/><rect x="11" y="-9" width="8" height="18" rx="2" fill="#06B6D4"/></g>'; }
   var back='', front='';
   if(pose==="levanta"){
@@ -2577,7 +2577,7 @@ function jujuSVG(pose){
   g+=back;
   g+='<ellipse cx="33" cy="64" rx="4" ry="6" fill="'+rosto+'"/><ellipse cx="87" cy="64" rx="4" ry="6" fill="'+rosto+'"/>'+
     '<ellipse cx="60" cy="62" rx="26" ry="28" fill="'+rosto+'"/>'+
-    '<path d="M44 40 Q54 33 66 35" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>';
+    '<path d="M33 58 Q30 30 60 32 Q90 30 87 58 Q84 46 72 43 Q60 41 48 43 Q37 46 33 58Z" fill="#1c1917" opacity=".85"/>';
   if(pose==="sono") g+='<path d="M44 65 q5 4 10 0 M66 65 q5 4 10 0" fill="none" stroke="#2b1d16" stroke-width="2.4" stroke-linecap="round"/>';
   else if(pose==="trofeu"||pose==="energia") g+='<path d="M44 66 q5 -6 10 0 M66 66 q5 -6 10 0" fill="none" stroke="#2b1d16" stroke-width="2.6" stroke-linecap="round"/>';
   else g+='<g class="jeyes"><ellipse cx="49" cy="64" rx="3.6" ry="4.6" fill="#2b1d16"/><ellipse cx="71" cy="64" rx="3.6" ry="4.6" fill="#2b1d16"/><circle cx="50.3" cy="62.4" r="1.3" fill="#fff"/><circle cx="72.3" cy="62.4" r="1.3" fill="#fff"/></g>';
@@ -3464,18 +3464,18 @@ function halterAt(p,ang){ return '<g transform="translate('+p[0].toFixed(1)+' '+
 function barraAt(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="7" fill="#3B82F6"/><circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.4" fill="#8E8195"/>'; }
 function cabo(p,q){ return ln(p,q,1.4,"#8E8195",' stroke-dasharray="3 2"')+'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" fill="#6b7280"/>'; }
 function boneco(J){
-  var pele="#e8b48f", top="#3B82F6", sh="#1f2937", cab="#eec29f", o="";
+  var pele="#e8b48f", top="#3B82F6", sh="#1f2937", cab="#1c1917", o="";
   o+=ln(J.hip,J.kn2,9,"#2a1c26")+ln(J.kn2,J.ft2,8,"#d9ab8c")+ln(J.ft2,[J.ft2[0]+7,J.ft2[1]],5,"#e5e7eb");
-  o+=ln(J.sh,J.el2,MASC?9:7,"#d9ab8c")+ln(J.el2,J.ha2,MASC?8:6,"#d9ab8c");
-  o+=ln(J.hip,J.sh,MASC?17:15,top)+ln(J.hip,[J.hip[0]+(J.sh[0]-J.hip[0])*.25,J.hip[1]+(J.sh[1]-J.hip[1])*.25],15,sh);
-  o+=ln(J.hip,J.kn,10,sh)+ln(J.kn,J.ft,8,pele)+ln(J.ft,[J.ft[0]+7,J.ft[1]],5,"#fff");
+  o+=ln(J.sh,J.el2,MASC?14:7,"#d9ab8c")+ln(J.el2,J.ha2,MASC?11:6,"#d9ab8c");
+  o+=ln(J.hip,J.sh,MASC?20:15,top)+(MASC?ln([J.hip[0]+(J.sh[0]-J.hip[0])*.7,J.hip[1]+(J.sh[1]-J.hip[1])*.7],J.sh,24,top):"")+ln(J.hip,[J.hip[0]+(J.sh[0]-J.hip[0])*.25,J.hip[1]+(J.sh[1]-J.hip[1])*.25],15,sh);
+  o+=ln(J.hip,J.kn,MASC?13:10,sh)+ln(J.kn,J.ft,MASC?10:8,pele)+ln(J.ft,[J.ft[0]+7,J.ft[1]],5,"#fff");
   o+=ln(J.sh,J.neck,6,pele);
   var hx=J.head[0].toFixed(1), hy=J.head[1].toFixed(1);
   if(!MASC) o+='<circle cx="'+(J.head[0]-9).toFixed(1)+'" cy="'+(J.head[1]+1).toFixed(1)+'" r="4.5" fill="'+cab+'"/>';
   o+='<circle cx="'+hx+'" cy="'+hy+'" r="9.5" fill="#f6d2b4"/><path d="M'+(J.head[0]-9.5).toFixed(1)+' '+(J.head[1]-1).toFixed(1)+' a9.5 9.5 0 0 1 19 0 q-6 -4 -19 0z" fill="'+cab+'"/>';
   if(!MASC) o+='<path d="M'+(J.head[0]-9).toFixed(1)+' '+(J.head[1]-3).toFixed(1)+' q9 -5 18 0" stroke="'+top+'" stroke-width="2.2" fill="none"/>';
   o+='<circle cx="'+(J.head[0]+4.5).toFixed(1)+'" cy="'+(J.head[1]+.5).toFixed(1)+'" r="1.3" fill="#2b1d16"/>';
-  o+=ln(J.sh,J.el,MASC?10:7.5,pele)+ln(J.el,J.ha,MASC?9:6.5,pele);
+  o+=(MASC?'<circle cx="'+J.sh[0].toFixed(1)+'" cy="'+J.sh[1].toFixed(1)+'" r="8.5" fill="'+pele+'"/>':"")+ln(J.sh,J.el,MASC?15:7.5,pele)+ln(J.el,J.ha,MASC?12:6.5,pele);
   return o;
 }
 var BANCO=function(x,y,w){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="6" rx="3" fill="#4b5563"/><rect x="'+(x+6)+'" y="'+(y+6)+'" width="4" height="'+(128-y-6)+'" fill="#374151"/><rect x="'+(x+w-10)+'" y="'+(y+6)+'" width="4" height="'+(128-y-6)+'" fill="#374151"/>'; };

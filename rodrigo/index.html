@@ -536,6 +536,8 @@ a.btn{text-decoration:none}
 .exfoto{width:84px;height:63px;object-fit:cover;border-radius:12px;background:#fff;display:block;flex:none}
 .exfoto.sm{width:56px;height:42px;border-radius:9px;margin-right:10px}
 .dicafoto{width:100%;max-height:230px;object-fit:contain;background:#fff;border-radius:16px;margin-top:12px;display:block}
+.kmot{background:var(--acc-soft);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.4}
+.ktab{width:100%;border-collapse:collapse;font-size:13px}.ktab th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:left;font-weight:700;padding:0 4px 6px}.ktab td{padding:8px 4px;border-top:1px solid var(--line)}.ktab .acc{color:var(--acc);font-size:15px}
 .movbox{background:linear-gradient(160deg,rgba(59,130,246,.10),rgba(6,182,212,.08)),var(--card2);border:1px solid var(--line);border-radius:20px;padding:10px;margin:12px 0 4px}
 .movsvg{width:100%;height:auto;max-height:240px;display:block}
 .sjuju{width:52px;height:64px;flex:none}.sjuju svg{width:100%;height:100%;overflow:visible}
@@ -2362,6 +2364,11 @@ function exportData(){
 function aplicaBackupTexto(txt){
   try{
     var data=JSON.parse(txt);
+    if(data && data.bio && !data.sessions){
+      if(!DB.bio) DB.bio=[]; var n=0;
+      data.bio.forEach(function(b){ if(!DB.bio.some(function(x){ return x.id===b.id; })){ DB.bio.push(b); n++; } });
+      DB.bio.sort(function(x,y){ return x.date-y.date; }); save(); go("corpo","home"); toast(n?"Bioimpedância adicionada 📊":"Essa medição já estava no app"); return;
+    }
     if(!data||!data.sessions) throw new Error("formato");
     if(!confirm("Importar este backup? Os dados atuais deste aparelho serão substituídos.")) return;
     DB={version:4,plans:data.plans||[],sessions:data.sessions||[],active:data.active||null,
@@ -3144,6 +3151,24 @@ function kcalPlanoSemana(peso){
     card+=kcalCardio({tipo:p.equip,int:p.int,min:min},peso); });
   return {musc:Math.round(musc),card:Math.round(card),total:Math.round(musc+card),nt:metaT};
 }
+function fmtKcal(n){ return Math.round(n/500)*500>=1000 ? (Math.round(n/500)*500).toLocaleString("pt-BR") : String(Math.round(n/100)*100); }
+function blocoTabelaKcal(b){
+  if(!b.gord||!b.peso) return "";
+  var peso=b.peso, mg0=b.mgord||(peso*b.gord/100), g0=mg0/peso*100, k=kcalPlanoSemana(peso), def=num(DB.deficit)||0;
+  var sem=k.total*REALISMO+def*7, alvo=Math.floor(g0*2)/2; if(alvo>=g0-0.2) alvo-=0.5;
+  var rows=[], lim=MASC?12:18, prox=null;
+  for(var i=0;i<8 && alvo>=lim;i++){
+    var p=alvo/100, f=(mg0-p*peso)/(1-p), kcal=f*7700, w=sem>0?kcal/sem:0;
+    if(!prox) prox={k:kcal,g:alvo,w:w};
+    rows.push('<tr><td><b>+'+fmtKcal(kcal)+'</b> kcal</td><td>'+fmtW(Math.round(f*10)/10)+' kg</td><td><b class="acc">'+fmtW(alvo)+'%</b></td><td>'+(w?(w<1.5?'~1 semana':'~'+Math.round(w)+' semanas'):'–')+'</td></tr>');
+    alvo-= (i<3?0.5:1);
+  }
+  if(!prox) return "";
+  var meta=rows.length>3?rows.length-1:rows.length-1;
+  return '<div class="secao">Tabela de progressão 📉</div><div class="card"><div class="kmot">🔥 Mais <b>'+fmtKcal(prox.k)+' kcal</b> de déficit e você chega a <b>'+fmtW(prox.g)+'%</b> de gordura'+(prox.w?' — '+(prox.w<1.5?'em cerca de 1 semana':'em umas '+Math.round(prox.w)+' semanas')+' no ritmo de hoje':'')+'. '+(MASC?'Bora, Rodrigo! 💪':'Bora, Ju! 💖')+'</div><div class="small muted" style="margin-bottom:8px">Quanto de déficit acumulado (kcal a menos do que você gasta) leva a cada % de gordura, mantendo o músculo. 1 kg de gordura ≈ 7.700 kcal.</div>'+
+    '<table class="ktab"><thead><tr><th>Déficit total</th><th>Gordura a perder</th><th>Você chega a</th><th>No ritmo atual</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
+    '<div class="small muted" style="margin-top:8px">Ritmo atual ≈ '+Math.round(sem).toLocaleString("pt-BR")+' kcal/semana (treinos + cardio do plano'+(def?' + déficit de '+def+' kcal/dia na dieta':'')+'). '+(def?'':'Coloque seu déficit diário da dieta no card de Projeção para o tempo ficar mais preciso.')+'</div></div>';
+}
 function blocoProjecao(b){
   var peso=b.peso||55, mg0=b.mgord||(b.peso*b.gord/100), k=kcalPlanoSemana(peso), adesao=state.projAd||1, def=num(DB.deficit)||0;
   var semanal=k.total*adesao*REALISMO+def*7, out=[1,4,8,12].map(function(w){ var perda=semanal*w/7700, mg=Math.max(0,mg0-perda), pt=peso-perda+MUSC_SEM*adesao*w; return {w:w,perda:perda,mg:mg,pt:pt,g:mg/pt*100}; });
@@ -3228,7 +3253,7 @@ function viewCorpo(){
       '<span class="sub">'+(d!=null? '<span class="arrow '+bomD+'">'+(d>0?'+':'')+(c.k==="tmb"?Math.round(d):fmtW(Math.round(d*10)/10))+'</span> ' : '')+(s2?'· '+s2[0]:'')+'</span></div>'; });
   h+='</div>';
   h+=blocoDefinicao(b);
-  h+=blocoProjecao(b);
+  h+=blocoTabelaKcal(b)+blocoProjecao(b);
 
   /* estimativa do MGPS */
   if(atual && est.some(function(w){ return w.kcal>0; })){

@@ -2475,8 +2475,16 @@ function calistPlans(){
     ex("Abdominal declinado","Abdômen","2xF","6–8",null,null),
     ex("Abdominal lateral deitado","Abdômen","1xF","6–8 por lado",null,null),
     ex("Elevação de joelhos deitado","Abdômen","1xF","6–8",null,null)
-  ]}];
+  ]},
+  calistBiceps()];
 }
+function calistBiceps(){ return { id:"cE", ficha:"cal", name:"Treino E – Bíceps (hipertrofia)", exercises:[
+    ex("Rosca direta com barra","Bíceps","1xSB + 1xIM + 2xF","6–8",null,null,"Dia só de bíceps. Descanso de 90–120 s. Se o cotovelo doer, use a barra W ou reduza a carga."),
+    ex("Rosca inclinada 45°","Bíceps","1xIM + 2xF","6–8",null,null),
+    ex("Rosca concentrada unilateral","Bíceps","1xF","6–8 por braço",null,null),
+    ex("Rosca martelo","Bíceps / antebraço","2xF","6–8",null,null),
+    ex("Rosca inversa com barra","Antebraço","1xF","6–8",null,null,"Pega forte no cotovelo: pule se a epicondilite estiver atacada.")
+  ]}; }
 function abdPlans(){
   return [
   { id:"bA", ficha:"abd", name:"Treino Abdômen", exercises:[
@@ -2488,7 +2496,11 @@ function abdPlans(){
   ]}];
 }
 var PLANO_CARDIO={academia:{1:"A",2:"A",3:"C",4:"D",5:"A",6:"S",0:"R"}, calistenia:{1:"A",2:"A",3:"C",4:"C",5:"D",6:"S",0:"R"}};
-function modoTreino(){ return DB.modo||"academia"; }
+function modoTreino(){
+  if(!DB.calBic){ DB.calBic=1;
+    var add=function(L){ if(L && !L.some(function(p){ return p.id==="cE"; })) L.push(calistBiceps()); };
+    if(DB.fichas) add(DB.fichas.calistenia); if(DB.modo==="calistenia") add(DB.plans); save(); }
+  return DB.modo||"academia"; }
 function setModo(m){
   if(m===modoTreino()) return;
   if(DB.active){ toast("Termine o treino em andamento antes de trocar"); return; }

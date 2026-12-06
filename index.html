@@ -532,6 +532,12 @@ a.btn{text-decoration:none}
 
 .exlinks{display:flex;gap:16px;flex-wrap:wrap}
 .sheet.tall{max-height:86vh;overflow-y:auto}
+.exfotob{padding:0;border:0;background:none;margin-right:10px;flex:none}
+.exfoto{width:84px;height:63px;object-fit:cover;border-radius:12px;background:#fff;display:block;flex:none}
+.exfoto.sm{width:56px;height:42px;border-radius:9px;margin-right:10px}
+.dicafoto{width:100%;max-height:230px;object-fit:contain;background:#fff;border-radius:16px;margin-top:12px;display:block}
+.movbox{background:linear-gradient(160deg,rgba(255,79,139,.10),rgba(168,107,255,.08)),var(--card2);border:1px solid var(--line);border-radius:20px;padding:10px;margin:12px 0 4px}
+.movsvg{width:100%;height:auto;max-height:240px;display:block}
 .sjuju{width:52px;height:64px;flex:none}.sjuju svg{width:100%;height:100%;overflow:visible}
 .dca{display:block;margin-top:8px}
 .aftc{margin-bottom:14px}.aftc .sjuju{width:60px;height:74px}
@@ -1223,7 +1229,9 @@ function startSession(planId, aj){
   DB.active = { id:uid(), planId:plan?plan.id:null, planName:plan?plan.name:"Treino livre",
     date:Date.now(), started:Date.now(), dia:isoOf(Date.now()), items:items, checkin:aj||null };
   save(); go("treinar","session");
-  if(aj) setTimeout(function(){ jsay(aj.juju,true,8000); },500);
+  var nLes=items.filter(function(x){ return alertaLesao(x.name); }).length;
+  if(aj) setTimeout(function(){ jsay(aj.juju+(nLes? " Hoje "+nLes+" exercício"+(nLes>1?"s pegam":" pega")+" nos seus pontos de dor: eu aviso na hora. ⚠️":""),true,9000); },500);
+  else if(nLes) setTimeout(function(){ jsay("Hoje "+nLes+" exercício"+(nLes>1?"s pegam":" pega")+" nos seus pontos de dor. Eu aviso em cada um. Aqueça bem! ⚠️",false,8000); },500);
 }
 function finishSession(){
   var a=DB.active; if(!a) return;
@@ -1464,7 +1472,7 @@ function viewSession(){
     var last=lastOf(it.name), mt=motor(it.name, it.reps), pg=progressoEx(it.name, it.reps);
     var aberto = state.abertos[idx];
     h+='<div class="ex"><div class="ex-h">'+
-      '<button class="exhead" data-act="expandir" data-i="'+idx+'">'+
+      '<button class="exhead" data-act="expandir" data-i="'+idx+'">'+fotoTag(it.name,"exfoto sm")+
       '<div class="grow"><div class="flex" style="gap:7px"><h3 class="grow">'+esc(it.name)+'</h3>'+
       '<span class="st '+mt.status+'">'+esc(mt.chip)+'</span></div>'+
       '<div class="small muted" style="margin-top:2px">'+
@@ -2125,7 +2133,9 @@ document.addEventListener("click",function(ev){
   }
   if(act==="tskip"){ tmrPara(); return; }
   if(act==="tmais"){ TM.dur=Math.min(300,TM.dur+30); TM.fim+=30000; tmrPinta(); return; }
-  if(act==="expandir"){ state.abertos[i]=!state.abertos[i]; render(); return; }
+  if(act==="expandir"){ state.abertos[i]=!state.abertos[i]; render();
+    if(state.screen==="session" && DB.active && DB.active.items[i] && state.abertos[i]){ var dx=dicaExercicio(DB.active.items[i].name); if(dx && alertaLesao(DB.active.items[i].name)) jsay(dx,false,8000); }
+    return; }
   if(act==="verdata"){ state.verdata=!state.verdata; render(); return; }
   if(act==="verlegenda"){ state.verlegenda=!state.verlegenda; render(); return; }
   if(act==="vertreinos"){ state.vertreinos=!state.vertreinos; render(); return; }
@@ -2301,7 +2311,7 @@ document.addEventListener("input",function(ev){
       pr = filled && isWork(set) && rec.maxWeight.w>0 && num(set.w)>rec.maxWeight.w;
       slot.innerHTML = pr ? '<span class="pr">novo recorde</span>' : "";
     }
-    if(el.dataset.f==="r" && filled && !antes) jSerie(pr, it.name);
+    if(el.dataset.f==="r" && filled && !antes) jSerie(pr, it.name, i);
     if(el.dataset.f==="r" && filled) checaRepsBaixas(i,s);
     atualizaSessbar();
     save();
@@ -2642,7 +2652,7 @@ function viewPreview(planId){
     '<div class="pvart">'+iconePlano(plan.name)+'</div></div>';
   exs.forEach(function(e,i){
     var ch=cargaHoje(e.name,e.reps,null), lo=lastOf(e.name), sg=sugestaoDoDia(e.name), tipos=e.tipos||["F","F","F"];
-    h+='<div class="card pvex"><div class="flex" style="align-items:flex-start"><div class="pvnum">'+(i+1)+'</div><div class="grow">'+
+    h+='<div class="card pvex"><div class="flex" style="align-items:flex-start"><div class="pvnum">'+(i+1)+'</div>'+(fotoEx(e.name)?'<button class="exfotob" data-act="dica" data-n="'+esc(e.name)+'">'+fotoTag(e.name,"exfoto")+'</button>':'')+'<div class="grow">'+
       '<h3 style="font-size:16px">'+esc(e.name)+'</h3><div class="small muted">'+[e.grupo?esc(e.grupo):"", e.reps?esc(e.reps)+' reps':""].filter(Boolean).join(' · ')+'</div>'+
       '<div class="pvchips">'+tipos.map(function(t){ return '<span class="chip '+t.toLowerCase()+'">'+t+'</span>'; }).join('')+'</div></div>'+
       (ch? '<div class="plw"><b>'+fmtW(ch.hoje)+'<span> '+unid(e.name)+'</span></b><div class="small muted">'+(ch.motivo==="mesma do último treino"?'sugerido':ch.motivo)+'</div></div>' : '<div class="plw"><div class="small muted">1ª vez</div></div>')+
@@ -2868,8 +2878,8 @@ function protos(){ if(!DB.protocolos) DB.protocolos=PROTOS_PADRAO(); return DB.p
 function plano(){ if(!DB.cardioPlano) DB.cardioPlano={1:"A",2:"B",3:"A",4:"C",5:"A",6:"D",0:"E"}; return DB.cardioPlano; }
 function protoDe(id){ return protos().filter(function(p){ return p.id===id; })[0]; }
 function protoHoje(){ return protoDe(plano()[new Date().getDay()]); }
-function equipNome(e){ return e==="escada"?"Escada":"Elíptico"; }
-function alvoTxt(sg){ return sg.niv!=null&&sg.niv!=="" ? "Nível "+sg.niv : "Vel. "+(sg.vel||"–")+" · Res. "+(sg.res||"–"); }
+function equipNome(e){ return e==="escada"?"Escada":e==="esteira"?"Esteira (inclinação 0%)":"Elíptico"; }
+function alvoTxt(sg){ return sg.niv!=null&&sg.niv!=="" ? "Nível "+sg.niv : (sg.res==null||sg.res==="" ? (sg.vel||"–")+" km/h" : "Vel. "+(sg.vel||"–")+" · Res. "+sg.res); }
 function semanaRetorno(){
   var ds=DB.sessions.map(function(s){ return s.date; }).concat((DB.cardio||[]).map(function(c){ return c.date; })).sort(function(a,b){ return a-b; });
   if(!ds.length) return false;
@@ -3265,13 +3275,13 @@ function nomesHits(al){
 }
 function blocoLesao(nome){
   var al=alertaLesao(nome); if(!al) return "";
-  return '<button class="lesbox'+(al.nivel>=4?' forte':'')+'" data-act="lesdica" data-n="'+esc(nome)+'"><span>⚠️</span><span class="grow"><b>Atenção:</b> esse exercício '+(al.nivel>=4?'exige bastante':'exige')+' do <b>'+esc(nomesHits(al))+'</b>, onde você tem dor. Vá com cuidado.</span><span class="chev">›</span></button>';
+  return '<button class="lesbox'+(al.nivel>=4?' forte':'')+'" data-act="lesdica" data-n="'+esc(nome)+'"><span>⚠️</span><span class="grow"><b>Atenção:</b> esse exercício '+(al.nivel>=4?'força bastante':'força')+' <b>'+esc(nomesHits(al))+'</b>, onde você tem dor. Vá com cuidado.</span><span class="chev">›</span></button>';
 }
 function abreLesDica(nome){
   var al=alertaLesao(nome); if(!al) return; var sg=variacoesDe(nome).filter(function(v){ var a2=alertaLesao(v[0]); return !a2||a2.nivel<al.nivel; })[0];
   var h='<div class="sheetbg" data-act="fechasheet"></div><div class="sheet tall"><div class="between"><div class="flex"><div class="sjuju">'+jujuSVG("tchau")+'</div><div><div class="tiny">Juju · cuidado com a lesão</div><h3>'+esc(nome)+'</h3></div></div>'+
     '<button class="jx" style="position:static" data-act="fechasheet" aria-label="Fechar">×</button></div>'+
-    '<p class="small" style="margin:10px 0 4px;line-height:1.5">Esse exercício '+(al.nivel>=4?'exige bastante':'exige')+' do <b>'+esc(nomesHits(al))+'</b>. Dá para fazer com cuidado:</p><div class="dicas">';
+    '<p class="small" style="margin:10px 0 4px;line-height:1.5">Esse exercício '+(al.nivel>=4?'força bastante':'força')+' <b>'+esc(nomesHits(al))+'</b>. Dá para fazer com cuidado:</p><div class="dicas">';
   al.regs.forEach(function(r){ (CUIDADO[r]||[]).forEach(function(t){ h+='<div><span>'+(r==="cotovelo"?"💪":r==="ombro"?"🫱":"⚠️")+'</span><p>'+esc(t)+'</p></div>'; }); });
   if(sg) h+='<div><span>🔁</span><p><b>Alternativa mais tranquila</b>'+esc(sg[0])+' — '+esc(sg[1])+'</p></div>';
   h+='</div><p class="note">Essas dicas não substituem a orientação do seu médico ou fisioterapeuta. Dor forte, que piora ou não passa: pare e procure avaliação.</p></div>';
@@ -3283,6 +3293,84 @@ function blocoAjusteLesoes(){
     h+='<div class="lesrow"><span class="grow">'+p[1]+'</span>'+[["0","Nada"],["1","Leve"],["2","Forte"]].map(function(o){ return '<button class="rchip'+(String(v)===o[0]?' on':'')+'" data-act="lesset" data-k="'+p[0]+'" data-v="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>'; });
   return h+'</div>';
 }
+/* ============================ PERSONAL FAZENDO O EXERCÍCIO (animação) ============================ */
+var MASC=false;
+var FOTOS={};
+function fotoEx(n){ return FOTOS[n]||null; }
+function fotoTag(n,cls){ var f=fotoEx(n); return f? '<img class="'+cls+'" src="'+f+'" alt="">' : ''; }
+function dirv(a){ var r=a*Math.PI/180; return [Math.sin(r),Math.cos(r)]; }
+function poseJ(p){
+  var L={t:34,ua:19,fa:17,th:25,sh:25}, h=p.hip.slice();
+  function seg(o,a,l){ var d=dirv(a); return [o[0]+d[0]*l,o[1]+d[1]*l]; }
+  var J={}; J.hip=h; J.sh=seg(h,p.T,L.t); J.neck=seg(h,p.T,L.t+5); J.head=seg(h,p.T,L.t+14);
+  J.el=seg(J.sh,p.UA,L.ua); J.ha=seg(J.el,p.FA,L.fa);
+  J.el2=seg(J.sh,p.UA2!=null?p.UA2:p.UA,L.ua); J.ha2=seg(J.el2,p.FA2!=null?p.FA2:p.FA,L.fa);
+  J.kn=seg(h,p.TH,L.th); J.ft=seg(J.kn,p.SH,L.sh);
+  J.kn2=seg(h,p.TH2!=null?p.TH2:p.TH,L.th); J.ft2=seg(J.kn2,p.SH2!=null?p.SH2:p.SH,L.sh);
+  if(p.pe){ var dx=p.pe[0]-J.ft[0], dy=p.pe[1]-J.ft[1]; for(var k in J){ J[k]=[J[k][0]+dx,J[k][1]+dy]; } }
+  J.T=p.T; return J;
+}
+function lerpP(a,b,t){ var o={}; for(var k in a){ var va=a[k], vb=b[k]!=null?b[k]:va;
+  if(Array.isArray(va)) o[k]=[va[0]+(vb[0]-va[0])*t, va[1]+(vb[1]-va[1])*t]; else if(typeof va==="number") o[k]=va+(vb-va)*t; else o[k]=va; }
+  for(var k2 in b){ if(o[k2]==null) o[k2]=b[k2]; } return o; }
+function ln(a,b,w,c,extra){ return '<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"'+(extra||'')+'/>'; }
+function halterAt(p,ang){ return '<g transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+') rotate('+(ang||0)+')"><rect x="-7" y="-1.5" width="14" height="3" rx="1.5" fill="#8E8195"/><rect x="-9" y="-5" width="4" height="10" rx="1.5" fill="#FF4F8B"/><rect x="5" y="-5" width="4" height="10" rx="1.5" fill="#FF4F8B"/></g>'; }
+function barraAt(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="7" fill="#FF4F8B"/><circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.4" fill="#8E8195"/>'; }
+function cabo(p,q){ return ln(p,q,1.4,"#8E8195",' stroke-dasharray="3 2"')+'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" fill="#6b7280"/>'; }
+function boneco(J){
+  var pele="#f2c9a8", top="#FF4F8B", sh="#3a2433", cab="#5a3a2a", o="";
+  o+=ln(J.hip,J.kn2,9,"#2a1c26")+ln(J.kn2,J.ft2,8,"#d9ab8c")+ln(J.ft2,[J.ft2[0]+7,J.ft2[1]],5,"#e5e7eb");
+  o+=ln(J.sh,J.el2,MASC?9:7,"#d9ab8c")+ln(J.el2,J.ha2,MASC?8:6,"#d9ab8c");
+  o+=ln(J.hip,J.sh,MASC?17:15,top)+ln(J.hip,[J.hip[0]+(J.sh[0]-J.hip[0])*.25,J.hip[1]+(J.sh[1]-J.hip[1])*.25],15,sh);
+  o+=ln(J.hip,J.kn,10,sh)+ln(J.kn,J.ft,8,pele)+ln(J.ft,[J.ft[0]+7,J.ft[1]],5,"#fff");
+  o+=ln(J.sh,J.neck,6,pele);
+  var hx=J.head[0].toFixed(1), hy=J.head[1].toFixed(1);
+  if(!MASC) o+='<circle cx="'+(J.head[0]-9).toFixed(1)+'" cy="'+(J.head[1]+1).toFixed(1)+'" r="4.5" fill="'+cab+'"/>';
+  o+='<circle cx="'+hx+'" cy="'+hy+'" r="9.5" fill="#f6d2b4"/><path d="M'+(J.head[0]-9.5).toFixed(1)+' '+(J.head[1]-1).toFixed(1)+' a9.5 9.5 0 0 1 19 0 q-6 -4 -19 0z" fill="'+cab+'"/>';
+  if(!MASC) o+='<path d="M'+(J.head[0]-9).toFixed(1)+' '+(J.head[1]-3).toFixed(1)+' q9 -5 18 0" stroke="'+top+'" stroke-width="2.2" fill="none"/>';
+  o+='<circle cx="'+(J.head[0]+4.5).toFixed(1)+'" cy="'+(J.head[1]+.5).toFixed(1)+'" r="1.3" fill="#2b1d16"/>';
+  o+=ln(J.sh,J.el,MASC?10:7.5,pele)+ln(J.el,J.ha,MASC?9:6.5,pele);
+  return o;
+}
+var BANCO=function(x,y,w){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="6" rx="3" fill="#4b5563"/><rect x="'+(x+6)+'" y="'+(y+6)+'" width="4" height="'+(128-y-6)+'" fill="#374151"/><rect x="'+(x+w-10)+'" y="'+(y+6)+'" width="4" height="'+(128-y-6)+'" fill="#374151"/>'; };
+var MOV=[
+ [/supino inclinado/, {a:{hip:[78,92],T:-62,UA:15,FA:175,TH:80,SH:5,pe:[112,128]}, b:{UA:150,FA:150}, eq:function(J){ return '<path d="M52 66 L84 96 L90 92 L58 60Z" fill="#4b5563"/>'+BANCO(70,96,34)+barraAt(J.ha); }, txt:"Desça a barra até a parte de cima do peito e empurre de volta."}],
+ [/supino|chest press/, {a:{hip:[84,100],T:-90,UA:10,FA:180,TH:70,SH:5,pe:[112,128]}, b:{UA:180,FA:180}, eq:function(J){ return BANCO(40,104,56)+barraAt(J.ha); }, txt:"Desça controlando até perto do peito e empurre para cima."}],
+ [/crucifixo inverso|crucifixo invertido/, {a:{hip:[70,96],T:150,UA:95,FA:95,TH:20,SH:0,pe:[78,128]}, b:{UA:-40,FA:-40}, eq:function(J){ return halterAt(J.ha); }, txt:"Abra os braços para trás, juntando as escápulas."}],
+ [/crucifixo|crossover|peck deck|voador/, {a:{hip:[74,96],T:180,UA:150,FA:140,TH:5,SH:0,pe:[78,128]}, b:{UA:80,FA:75}, eq:function(J){ return halterAt(J.ha); }, txt:"Braços quase esticados, feche à frente do peito como num abraço."}],
+ [/desenvolvimento|arnold/, {a:{hip:[70,92],T:180,UA:35,FA:180,TH:90,SH:0}, b:{UA:178,FA:178}, eq:function(J){ return '<rect x="56" y="92" width="34" height="6" rx="3" fill="#4b5563"/><rect x="52" y="52" width="6" height="46" rx="3" fill="#4b5563"/><rect x="70" y="98" width="5" height="30" fill="#374151"/>'+halterAt(J.ha); }, txt:"Empurre os pesos para cima e desça até a altura das orelhas."}],
+ [/elevação lateral|elevacao lateral|elevação frontal/, {a:{hip:[74,96],T:180,UA:8,FA:8,TH:3,SH:0,pe:[78,128]}, b:{UA:88,FA:88}, eq:function(J){ return halterAt(J.ha,90); }, txt:"Suba os braços pelas laterais só até a altura dos ombros."}],
+ [/remada alta/, {a:{hip:[74,96],T:180,UA:5,FA:5,TH:3,SH:0,pe:[78,128]}, b:{UA:115,FA:-105}, eq:function(J){ return barraAt(J.ha); }, txt:"Puxe a barra rente ao corpo até o peito, cotovelos acima das mãos."}],
+ [/rosca/, {a:{hip:[74,96],T:180,UA:4,FA:6,TH:3,SH:0,pe:[78,128]}, b:{FA:150}, eq:function(J){ return halterAt(J.ha,90); }, txt:"Cotovelo parado ao lado do corpo; suba o peso dobrando o cotovelo."}],
+ [/tr[ií]ceps franc|franc[eê]s|tr[ií]ceps testa/, {a:{hip:[72,94],T:180,UA:175,FA:-15,TH:90,SH:0}, b:{FA:178}, eq:function(J){ return '<rect x="56" y="94" width="32" height="6" rx="3" fill="#4b5563"/><rect x="68" y="100" width="5" height="28" fill="#374151"/>'+halterAt(J.ha,90); }, txt:"Cotovelo apontando para cima; estenda o braço sem mexer o cotovelo."}],
+ [/tr[ií]ceps|pushdown/, {a:{hip:[70,96],T:172,UA:12,FA:150,TH:4,SH:0,pe:[74,128]}, b:{FA:12}, eq:function(J){ return cabo(J.ha,[J.ha[0]+8,14]); }, txt:"Cotovelos colados no corpo; empurre até esticar e volte devagar."}],
+ [/puxada|puxador|pulldown/, {a:{hip:[70,96],T:172,UA:178,FA:178,TH:90,SH:0}, b:{UA:25,FA:150}, eq:function(J){ return '<rect x="56" y="96" width="30" height="6" rx="3" fill="#4b5563"/><rect x="88" y="84" width="10" height="5" rx="2" fill="#4b5563"/><rect x="68" y="102" width="5" height="26" fill="#374151"/>'+cabo(J.ha,[J.ha[0],10])+barraAt(J.ha); }, txt:"Puxe a barra até o peito levando os cotovelos para baixo."}],
+ [/remada/, {a:{hip:[60,104],T:178,UA:90,FA:90,TH:80,SH:70}, b:{UA:-35,FA:80}, eq:function(J){ return '<rect x="44" y="104" width="34" height="6" rx="3" fill="#4b5563"/><rect x="120" y="96" width="6" height="32" fill="#4b5563"/>'+cabo(J.ha,[122,J.ha[1]]); }, txt:"Peito aberto; puxe os cotovelos para trás e junte as escápulas."}],
+ [/pullover/, {a:{hip:[70,96],T:160,UA:170,FA:170,TH:8,SH:0,pe:[78,128]}, b:{UA:20,FA:20}, eq:function(J){ return cabo(J.ha,[J.ha[0]+20,12]); }, txt:"Braços quase esticados; traga a barra de cima até as coxas."}],
+ [/leg press/, {a:{hip:[52,96],T:-55,UA:20,FA:30,TH:150,SH:60}, b:{TH:115,SH:112}, eq:function(J){ return '<path d="M28 74 L56 100 L62 94 L34 68Z" fill="#4b5563"/><rect x="'+(J.ft[0]+2).toFixed(1)+'" y="'+(J.ft[1]-16).toFixed(1)+'" width="5" height="30" rx="2" fill="#FF4F8B" transform="rotate(-30 '+J.ft[0].toFixed(1)+' '+J.ft[1].toFixed(1)+')"/>'; }, txt:"Desça os joelhos em direção ao peito sem tirar a lombar do encosto e empurre."}],
+ [/extensora/, {a:{hip:[66,96],T:180,UA:15,FA:15,TH:90,SH:0}, b:{SH:85}, eq:function(J){ return '<rect x="52" y="96" width="34" height="6" rx="3" fill="#4b5563"/><rect x="50" y="56" width="6" height="46" rx="3" fill="#4b5563"/><circle cx="'+J.ft[0].toFixed(1)+'" cy="'+(J.ft[1]-2).toFixed(1)+'" r="4" fill="#FF4F8B"/>'; }, txt:"Estenda as pernas, segure 1 segundo em cima e desça devagar."}],
+ [/flexora/, {a:{hip:[66,96],T:178,UA:15,FA:15,TH:90,SH:85}, b:{SH:-5}, eq:function(J){ return '<rect x="52" y="96" width="34" height="6" rx="3" fill="#4b5563"/><rect x="50" y="56" width="6" height="46" rx="3" fill="#4b5563"/><circle cx="'+J.ft[0].toFixed(1)+'" cy="'+(J.ft[1]+2).toFixed(1)+'" r="4" fill="#FF4F8B"/>'; }, txt:"Puxe os calcanhares para baixo e para trás, dobrando os joelhos."}],
+ [/stiff|rdl|terra|good morning/, {a:{hip:[74,82],T:180,UA:2,FA:2,TH:4,SH:0,pe:[78,128]}, b:{T:100,TH:10,UA:-2,FA:-2}, eq:function(J){ return barraAt(J.ha); }, txt:"Joelhos levemente dobrados; leve o quadril para trás com as costas retas."}],
+ [/búlgaro|bulgaro|afundo|passada|step/, {a:{hip:[70,82],T:180,UA:2,FA:2,TH:15,SH:0,TH2:-40,SH2:-80,pe:[86,128]}, b:{TH:80,SH:-5,TH2:-5,SH2:-80,T:172}, eq:function(J){ return BANCO(14,100,26)+halterAt(J.ha,90); }, txt:"Desça reto com o peso na perna da frente; a de trás só equilibra."}],
+ [/agachamento|hack|belt squat|goblet/, {a:{hip:[74,80],T:180,UA:150,FA:-30,TH:2,SH:0,pe:[78,128]}, b:{T:150,TH:88,SH:-28}, eq:function(J){ return barraAt([J.sh[0]-2,J.sh[1]-2]); }, txt:"Desça como se fosse sentar, joelhos na direção dos pés, e suba empurrando o chão."}],
+ [/panturrilha/, {a:{hip:[74,80],T:180,UA:5,FA:5,TH:0,SH:0,pe:[78,128]}, b:{pe:[78,120]}, eq:function(J){ return '<rect x="66" y="128" width="30" height="5" rx="2" fill="#4b5563"/>'; }, txt:"Suba na ponta dos pés o máximo que der e desça até alongar."}],
+ [/elevação pélvica|elevacao pelvica|hip thrust|ponte/, {a:{hip:[70,112],T:-110,UA:20,FA:0,TH:70,SH:0,pe:[100,128]}, b:{hip:[70,96],T:-92,TH:95}, eq:function(J){ return BANCO(14,92,28)+barraAt([J.hip[0],J.hip[1]-7]); }, txt:"Empurre o quadril para cima até alinhar com as coxas e contraia o glúteo."}],
+ [/extensão de quadril|extensao de quadril|coice|glúteo/, {a:{hip:[74,84],T:172,UA:30,FA:30,TH:3,SH:0,TH2:3,SH2:0}, b:{TH2:-50,SH2:-40}, eq:function(J){ return cabo(J.ft2,[124,124]); }, txt:"Leve a perna para trás estendendo o quadril e contraia o glúteo."}],
+ [/russian twist/, {a:{hip:[70,118],T:-150,UA:120,FA:100,TH:120,SH:30}, b:{T:-140,UA:150,FA:150}, eq:function(J){ return halterAt(J.ha); }, txt:"Tronco inclinado e firme; gire de um lado para o outro."}],
+ [/flex[ãa]o|push.?up/, {a:{hip:[100,100],T:-112,UA:5,FA:5,TH:68,SH:68,pe:[134,128]}, b:{T:-100,TH:80,SH:80,UA:60,FA:-10}, eq:function(J){ return BANCO(18,98,46); }, txt:"Mãos no banco, corpo reto; desça o peito até o banco e empurre."}],
+ [/elevação de pernas|knee tuck|elevação de joelhos|abdominal reverso/, {a:{hip:[70,120],T:-90,UA:-30,FA:-10,TH:95,SH:95}, b:{TH:160,SH:60}, eq:function(){ return ''; }, txt:"Lombar apoiada; traga os joelhos/pernas para cima sem dar impulso."}],
+ [/abdominal|crunch|abdômen|abdomen/, {a:{hip:[76,120],T:-92,UA:-150,FA:-170,TH:140,SH:40}, b:{T:-130}, eq:function(){ return ''; }, txt:"Enrole a coluna aproximando a costela do quadril, sem puxar o pescoço."}],
+ [/prancha/, {a:{hip:[76,108],T:-82,UA:0,FA:85,TH:95,SH:95}, b:{hip:[76,106]}, eq:function(){ return ''; }, txt:"Corpo reto da cabeça aos pés, abdômen e glúteo contraídos."}],
+ [/adutora|abdutora/, {a:{hip:[66,96],T:180,UA:15,FA:15,TH:90,SH:0}, b:{TH:90}, eq:function(J){ return '<rect x="52" y="96" width="34" height="6" rx="3" fill="#4b5563"/><rect x="50" y="56" width="6" height="46" rx="3" fill="#4b5563"/><text x="92" y="60" font-size="10" font-weight="800" fill="#FF4F8B">abre ↔ fecha</text>'; }, txt:"Sentado, abra ou feche as pernas contra a resistência, devagar."}]
+];
+function movDe(nome){ var n=String(nome||"").toLowerCase(); for(var i=0;i<MOV.length;i++) if(MOV[i][0].test(n)) return MOV[i][1]; return null; }
+var ANIM={raf:null};
+function svgMov(m,t){ var e=t<.5? t*2 : 2-t*2; e=e<.5? 2*e*e : 1-Math.pow(-2*e+2,2)/2;
+  var p=lerpP(m.a,Object.assign({},m.a,m.b),e), J=poseJ(p);
+  return '<rect x="0" y="128" width="160" height="12" fill="rgba(255,255,255,.06)"/>'+m.eq(J)+boneco(J); }
+function animaMov(el,m){ cancelAnimationFrame(ANIM.raf); var t0=performance.now();
+  (function f(now){ if(!document.body.contains(el)) return; var t=((now-t0)/2600)%1; el.innerHTML=svgMov(m,t); ANIM.raf=requestAnimationFrame(f); })(t0); }
+
 /* ============================ DICAS DE EXECUÇÃO ============================ */
 var DICAS=[
  [/búlgaro|bulgaro/,["Pé de trás apoiado no banco, pé da frente uns 2 passos à frente.","Desça reto, joelho da frente acompanhando a linha do pé, até a coxa ficar paralela ao chão.","Erro comum: jogar o peso no pé de trás. Ele só equilibra; a força vem da perna da frente."]],
@@ -3311,14 +3399,17 @@ var DICAS=[
 ];
 function dicaDe(nome){ var n=String(nome||"").toLowerCase(); for(var i=0;i<DICAS.length;i++) if(DICAS[i][0].test(n)) return DICAS[i][1]; return null; }
 function abreDica(nome){
-  var d=dicaDe(nome), q=encodeURIComponent("como fazer "+nome+" execução correta");
-  var h='<div class="sheetbg" data-act="fechasheet"></div><div class="sheet"><div class="between"><h3>'+esc(nome)+'</h3><button class="jx" style="position:static" data-act="fechasheet" aria-label="Fechar">×</button></div>';
+  var d=dicaDe(nome), q=encodeURIComponent("como fazer "+nome+" execução correta"), mv=movDe(nome);
+  var h='<div class="sheetbg" data-act="fechasheet"></div><div class="sheet tall"><div class="between"><h3>'+esc(nome)+'</h3><button class="jx" style="position:static" data-act="fechasheet" aria-label="Fechar">×</button></div>';
+  if(fotoEx(nome)) h+='<img class="dicafoto" src="'+fotoEx(nome)+'" alt="'+esc(nome)+'">';
+  if(mv && !fotoEx(nome)) h+='<div class="movbox"><svg class="movsvg" viewBox="0 0 160 140" id="movsvg"></svg><div class="small" style="text-align:center;margin-top:4px">'+esc(mv.txt)+'</div></div>';
   if(d) h+='<div class="dicas"><div><span>🧍‍♀️</span><p><b>Posição</b>'+esc(d[0])+'</p></div><div><span>🔁</span><p><b>Movimento</b>'+esc(d[1])+'</p></div><div><span>⚠️</span><p><b>Cuidado</b>'+esc((function(t){ return t.charAt(0).toUpperCase()+t.slice(1); })(d[2].replace(/^Erro comum: /,"")))+'</p></div></div>';
   else h+='<p class="muted small">Ainda não tenho dica escrita para este exercício, mas o vídeo abaixo ajuda.</p>';
   h+='<a class="btn pri full" href="https://www.youtube.com/results?search_query='+q+'" target="_blank" rel="noopener">▶ Ver vídeos de execução</a>'+
     '<p class="note" style="text-align:center;margin-top:8px">Abre o YouTube. Na dúvida, peça para o professor da academia conferir.</p></div>';
   var el=$("#sheet"); if(!el){ el=document.createElement("div"); el.id="sheet"; document.body.appendChild(el); }
   el.innerHTML=h; el.className="on";
+  if(mv){ var sv=$("#movsvg"); if(sv) animaMov(sv,mv); }
 }
 
 /* ============================ DESAFIOS DA JUJU ============================ */
@@ -3466,10 +3557,19 @@ function jOla(){
   if(jj.ola || !jOn()) return; jj.ola=true;
   setTimeout(function(){ if(state.screen==="home") jsay(jStatus(),true,9000); },1200);
 }
-function jSerie(pr, nome){
+function dicaExercicio(nome){
+  var al=alertaLesao(nome);
+  if(al){ var r=al.regs[0], c=CUIDADO[r]||[]; return "⚠️ Esse força: "+nomesHits(al)+". "+(c[0]||"Vá com cuidado.")+" Carga moderada e pare se doer."; }
+  var d=dicaDe(nome); return d? d[1] : null;
+}
+function jSerie(pr, nome, idx){
   if(pr){ jsay("NOVO RECORDE em "+nome+"! 🎉 Que orgulho!",true,5000); confete(); return; }
   var pc=progressoSessao();
   if(pc.pct>=100){ jsay("Todas as séries feitas! Agora é só tocar em Finalizar treino.",true,6000); return; }
+  var a=DB.active, it=a&&a.items[idx];
+  if(it && doneSets(it).length>=it.sets.length){ var nx=a.items[idx+1];
+    if(nx){ var dc=dicaExercicio(nx.name); jsay("Exercício concluído! Próximo: "+nx.name+"."+(dc?" "+dc:""),true,9000); return; } }
+  if(it && doneSets(it).length===1){ var d1=dicaExercicio(it.name); if(d1 && alertaLesao(it.name)){ jsay(d1,false,8000); return; } }
   if(pc.pct>=50 && !jj.metade){ jj.metade=true; jsay("Metade do treino feita. Segue firme!",true,3500); return; }
   if(Math.random()<.3) jsay(CHEERS[Math.floor(Math.random()*CHEERS.length)],true,2500);
 }

@@ -551,6 +551,8 @@ a.btn{text-decoration:none}
 @keyframes cdg{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 .chatbar{position:sticky;bottom:96px;display:flex;gap:8px;background:var(--bg);padding:10px 0 4px;z-index:5}.chatbar .txt{flex:1}.chatbar .btn{flex:none;padding:0 18px}
 .inchat .juju{display:none}
+.mcsub{grid-column:1/-1;font-weight:800;font-size:13px;margin-top:6px}
+.mcpres{display:flex;flex-wrap:wrap;gap:7px}
 .mccard .pegrid{grid-template-columns:1fr 1fr;gap:10px}
 .feitos{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .feito{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:inherit;padding:6px 0;text-align:left;font-size:14px}
@@ -2096,6 +2098,7 @@ document.addEventListener("click",function(ev){
     var mt=document.querySelector('meta[name="theme-color"]'); if(mt) mt.setAttribute("content", v==="light"?"#F7F2F5":"#0D0A0F"); render(); return; }
   if(act==="cpgo"){ if(DB.cardioAtivo && !confirm("Já tem um cardio em andamento. Começar outro?")) return; cpIniciar(id, num(b.dataset.e)||1); cpLoop(); return; }
   if(act==="mcapaga"){ if(!confirm("Apagar este cardio?")) return; DB.protocolos=protos().filter(function(x){ return x.id!==id; }); var pl=plano(); Object.keys(pl).forEach(function(d){ if(pl[d]===id) pl[d]=""; }); save(); go("cardio","home"); return; }
+  if(act==="mcpre"){ Object.assign(mcForm(),MC_HIIT[+b.dataset.i][1]); var y3=window.scrollY; render(); window.scrollTo(0,y3); return; }
   if(act==="mctipo"){ mcForm().tipo=b.dataset.k; var y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if(act==="mcgo"||act==="mcsalva"){ var mp=mcProto(); mcGuarda();
     if(act==="mcsalva"){ mp.id=mcIdLivre(); protos().push(mp); save(); toast("Salvo como Cardio "+mp.id+" ✅"); var y2=window.scrollY; render(); window.scrollTo(0,y2); return; }
@@ -3470,18 +3473,27 @@ function blocoAjusteLesoes(){
 }
 /* ============================ MONTAR MEU CARDIO ============================ */
 var MC_TIPOS=[["caminhada","🚶","Caminhada","esteira"],["corrida","🏃","Corrida","esteira"],["hiit","⚡","HIIT","esteira"],["inclinada","⛰️","Esteira inclinada","esteira"],["bike","🚴","Bike","bike"],["eliptico","🌀","Elíptico","eliptico"],["escada","🪜","Escada","escada"]];
-function mcForm(){ if(!state.mc) state.mc=Object.assign({tipo:"caminhada",min:"30",vel:"5,5",inc:"0",niv:"6",aq:"5",tiro:"30",desc:"60",rod:"8",vt:"8",vd:"5",ds:"5"}, DB.mcUlt||{}); return state.mc; }
+function mcForm(){ if(!state.mc){ state.mc=Object.assign({tipo:"caminhada",min:"30",vel:"5,5",inc:"0",niv:"6",aq:"5",va:"4",tiro:"2:00",desc:"2:00",rod:"6",vt:"7",vd:"4,5",it:"0",ds:"5"}, DB.mcUlt||{});
+    if(/^\d+$/.test(state.mc.tiro)&&+state.mc.tiro>=10) state.mc.tiro="0:"+("0"+state.mc.tiro).slice(-2); if(/^\d+$/.test(state.mc.desc)&&+state.mc.desc>=10) state.mc.desc=Math.floor(state.mc.desc/60)+":"+("0"+state.mc.desc%60).slice(-2); }
+  return state.mc; }
+function mcTempo(v){ v=String(v||"").trim().toLowerCase().replace(",",".");
+  var m=v.match(/^(\d+):(\d{1,2})$/); if(m) return +m[1]+ (+m[2])/60;
+  m=v.match(/^(\d+(?:\.\d+)?)\s*s/); if(m) return +m[1]/60;
+  m=v.match(/^(\d+(?:\.\d+)?)/); return m? +m[1] : 0; }
+function mcFmt(min){ var sec=Math.round(min*60); return sec<60? sec+"s" : Math.floor(sec/60)+(sec%60?":"+("0"+sec%60).slice(-2):"")+" min"; }
+var MC_HIIT=[["2 min a 7 / 2 min leve",{tiro:"2:00",desc:"2:00",rod:"6",vt:"7",vd:"4,5"}],["1 min forte / 2 min leve",{tiro:"1:00",desc:"2:00",rod:"8",vt:"8",vd:"5"}],["30s tiro / 60s",{tiro:"0:30",desc:"1:00",rod:"10",vt:"9",vd:"5"}],["Tabata 20s / 10s",{tiro:"0:20",desc:"0:10",rod:"8",vt:"10",vd:"4"}]];
 function mcTipo(){ var f=mcForm(); return MC_TIPOS.filter(function(t){ return t[0]===f.tipo; })[0]||MC_TIPOS[0]; }
 function mcProto(){
   var f=mcForm(), t=mcTipo(), eq=t[3], usaNiv=(eq==="bike"||eq==="eliptico"||eq==="escada");
   function passo(nome,fase,min,vel,niv){ var o={t:nome,f:fase,min:min,bpm:""}; if(usaNiv) o.niv=String(niv||f.niv); else { o.vel=String(vel||f.vel); if(num(f.inc)>0) o.res=f.inc+"% incl."; } return o; }
   var partes=[], nome;
   if(f.tipo==="hiit"){
-    var tiro=Math.max(5,num(f.tiro)||30)/60, desc=Math.max(5,num(f.desc)||60)/60, rod=Math.max(1,Math.round(num(f.rod)||8));
-    if(num(f.aq)>0) partes.push(passo("Aquecimento","aquec",num(f.aq),"4",Math.max(1,num(f.niv)-3)));
-    partes.push({rep:rod,partes:[passo("Tiro","forte",tiro,f.vt,num(f.niv)+4),passo("Descanso","recup",desc,f.vd,Math.max(1,num(f.niv)-2))]});
-    if(num(f.ds)>0) partes.push(passo("Desaceleração","desac",num(f.ds),"4",Math.max(1,num(f.niv)-3)));
-    nome="HIIT "+rod+"× "+Math.round(tiro*60)+"s/"+Math.round(desc*60)+"s";
+    var tiro=Math.max(5/60,mcTempo(f.tiro)||0.5), desc=Math.max(5/60,mcTempo(f.desc)||1), rod=Math.max(1,Math.round(num(f.rod)||6));
+    var tp=passo("Tiro","forte",tiro,f.vt,num(f.niv)+4); if(!usaNiv){ delete tp.res; if(num(f.it)>0) tp.res=f.it+"% incl."; }
+    if(mcTempo(f.aq)>0) partes.push(passo("Aquecimento","aquec",mcTempo(f.aq),f.va||"4",Math.max(1,num(f.niv)-3)));
+    partes.push({rep:rod,partes:[tp,passo("Descanso","recup",desc,f.vd,Math.max(1,num(f.niv)-2))]});
+    if(mcTempo(f.ds)>0) partes.push(passo("Desaceleração","desac",mcTempo(f.ds),f.va||"4",Math.max(1,num(f.niv)-3)));
+    nome="HIIT "+rod+"× "+mcFmt(tiro)+(usaNiv?"":" a "+f.vt+" km/h")+" / "+mcFmt(desc);
   } else {
     var tot=Math.max(5,num(f.min)||30), aq=tot>=15?3:0, ds=tot>=15?2:0;
     if(aq) partes.push(passo("Aquecimento","aquec",aq,"4",Math.max(1,num(f.niv)-2)));
@@ -3498,9 +3510,11 @@ function blocoMeuCardio(){
   h+='</div><div class="pegrid" style="margin-top:12px">';
   function inp(k,lab,ph){ return '<label><span class="tiny">'+lab+'</span><input class="txt" inputmode="decimal" data-mc="'+k+'" value="'+esc(f[k]||"")+'" placeholder="'+(ph||"")+'"></label>'; }
   if(f.tipo==="hiit"){
-    h+=inp("rod","Rodadas")+inp("tiro","Tiro (segundos)")+inp("desc","Descanso (segundos)");
-    h+= usaNiv? inp("niv","Nível base") : inp("vt","Vel. do tiro (km/h)")+inp("vd","Vel. do descanso (km/h)")+inp("inc","Inclinação (%)");
-    h+=inp("aq","Aquecimento (min)")+inp("ds","Desaceleração (min)");
+    h=h.slice(0,h.lastIndexOf('<div class="pegrid"'))+'<div class="tiny" style="margin:12px 0 6px">Modelos prontos (dá para mudar tudo depois)</div><div class="mcpres">'+
+      MC_HIIT.map(function(m,i){ return '<button class="cq" data-act="mcpre" data-i="'+i+'">'+m[0]+'</button>'; }).join('')+'</div><div class="pegrid" style="margin-top:12px">';
+    h+='<div class="mcsub">⚡ Tiro (correr forte)</div>'+inp("tiro","Tempo (ex: 2:00 ou 30s)")+(usaNiv? inp("niv","Nível") : inp("vt","Velocidade (km/h)")+inp("it","Inclinação (%)"));
+    h+='<div class="mcsub">😮‍💨 Descanso (andar)</div>'+inp("desc","Tempo (ex: 2:00 ou 30s)")+(usaNiv? '' : inp("vd","Velocidade (km/h)"));
+    h+='<div class="mcsub">🔁 Repetições e extras</div>'+inp("rod","Quantas vezes repetir")+inp("aq","Aquecimento (min)")+inp("ds","Desaceleração (min)")+(usaNiv?'':inp("va","Vel. aquec./desac."));
   } else {
     h+=inp("min","Tempo total (min)")+(usaNiv? inp("niv","Nível / resistência") : inp("vel","Velocidade (km/h)")+inp("inc","Inclinação (%)"));
   }

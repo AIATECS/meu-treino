@@ -552,6 +552,10 @@ a.btn{text-decoration:none}
 .chatbar{position:sticky;bottom:96px;display:flex;gap:8px;background:var(--bg);padding:10px 0 4px;z-index:5}.chatbar .txt{flex:1}.chatbar .btn{flex:none;padding:0 18px}
 .inchat .juju{display:none}
 .mccard .pegrid{grid-template-columns:1fr 1fr;gap:10px}
+.feitos{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.feito{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:inherit;padding:6px 0;text-align:left;font-size:14px}
+.feito .fd{width:52px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--mut)}
+.badge.sm{width:26px;height:26px;font-size:11px;border-radius:8px}
 .chatteaser{border-color:var(--acc)}
 .movbox{background:linear-gradient(160deg,rgba(59,130,246,.10),rgba(6,182,212,.08)),var(--card2);border:1px solid var(--line);border-radius:20px;padding:10px;margin:12px 0 4px}
 .movsvg{width:100%;height:auto;max-height:240px;display:block}
@@ -1473,8 +1477,16 @@ function heroHome(st, pr){
     h+='<div class="'+(dt[iso]?"ok ":"")+(iso===hoje?"hoje":"")+'"><i>'+(dt[iso]?"💪":new Date(d).getDate())+'</i>'+L[i]+'</div>'; }
   h+='</div></div></div><div class="hstats"><div><b>'+treinos30()+'</b><span>treinos em 30 dias</span></div>'+
     '<div><b>'+st+' 🔥</b><span>semana'+(st===1?'':'s')+' seguidas</span></div>'+
-    '<div><b>'+(pr?fmtW(pr.w)+'<small style="font-size:12px"> kg</small>':'–')+'</b><span>'+(pr?'último recorde 🏆':'sem recorde')+'</span></div></div></div>';
+    '<div><b>'+(pr?fmtW(pr.w)+'<small style="font-size:12px"> kg</small>':'–')+'</b><span>'+(pr?'último recorde 🏆':'sem recorde')+'</span></div></div>'+feitosSemana(ini)+'</div>';
   return h;
+}
+function feitosSemana(ini){
+  var DS=["dom","seg","ter","qua","qui","sex","sáb"], ss=DB.sessions.filter(function(x){ return x.date>=Date.now()-30*864e5; }).sort(function(a,b){ return b.date-a.date; }).slice(0,4);
+  var cc=(DB.cardio||[]).filter(function(x){ return x.date>=ini; });
+  if(!ss.length && !cc.length) return '';
+  return '<div class="feitos"><div class="tiny" style="margin-bottom:6px">Últimos treinos</div>'+ss.map(function(x){ var nm=String(x.planName||"Treino").split(/\s+[–-]\s+/);
+      return '<button class="feito" data-act="open" data-id="'+x.id+'"><span class="fd">'+(isToday(x.date)?'hoje':DS[new Date(x.date).getDay()]+' '+new Date(x.date).getDate())+'</span><span class="badge sm">'+esc(initials(x.planName))+'</span><span class="grow">'+esc(nm[1]||nm[0])+'</span><span class="small muted">'+sessionSetCount(x)+' séries ›</span></button>'; }).join('')+
+    (cc.length?'<div class="small muted" style="margin-top:6px">💗 Nesta semana: '+cc.length+' cardio'+(cc.length>1?'s':'')+' ('+fmtMin(cc.reduce(function(a,c){ return a+num(c.min); },0))+')</div>':'')+'</div>';
 }
 /* ---------- SESSÃO ---------- */
 function viewSession(){
@@ -1600,12 +1612,21 @@ function blocoMotor(mt, idx, nome){
 /* ---------- HISTÓRICO ---------- */
 function sessoesDoPlano(p){ return DB.sessions.filter(function(s){ return s.planId===p.id || (!s.planId && s.planName===p.name) || s.planName===p.name; }).sort(function(a,b){ return b.date-a.date; }); }
 function viewHistory(){
-  var pt=proximoTreino(), sel=state.histSel || (DB.sessions[0] && DB.sessions[0].planId) || (DB.plans[0]&&DB.plans[0].id);
-  var h='<div class="evfil histfil">'+DB.plans.map(function(p){ var n=sessoesDoPlano(p).length;
+  var pt=proximoTreino(), sel=state.histSel || "todos";
+  var h='<div class="evfil histfil"><button class="'+(sel==="todos"?'on':'')+'" data-act="histsel" data-v="todos"><b>☰</b><small>todos</small></button>'+DB.plans.map(function(p){ var n=sessoesDoPlano(p).length;
       return '<button class="'+(sel===p.id?'on':'')+'" data-act="histsel" data-v="'+p.id+'"><b>'+esc(initials(p.name))+'</b><small>'+n+'×</small></button>'; }).join('')+
     '<button class="'+(sel==="cardio"?'on':'')+'" data-act="histsel" data-v="cardio"><b>💗</b><small>cardio</small></button></div>';
   var DS=["dom","seg","ter","qua","qui","sex","sáb"];
   function dia(t){ var d=new Date(t); return '<div class="hdia"><small>'+DS[d.getDay()]+'</small><b>'+d.getDate()+'</b><small>'+["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][d.getMonth()]+'</small></div>'; }
+  if(sel==="todos"){
+    var all=DB.sessions.slice().sort(function(a,b){ return b.date-a.date; });
+    h+='<div class="hplan"><div class="badge">☰</div><div class="grow"><h2>Todos os treinos</h2><div class="small" style="opacity:.85">'+all.length+' treino'+(all.length===1?'':'s')+' registrado'+(all.length===1?'':'s')+'</div></div></div>';
+    if(!all.length) return h+'<div class="empty"><div class="big">🏋️</div>Nenhum treino registrado ainda.</div>';
+    all.forEach(function(x){ var nm=String(x.planName||"Treino").split(/\s+[–-]\s+/);
+      h+='<button class="hitem" data-act="open" data-id="'+x.id+'">'+dia(x.date)+'<div class="grow"><b>'+esc(initials(x.planName))+' · '+esc(nm[1]||nm[0])+'</b>'+
+        '<div class="hchips"><span>'+sessionSetCount(x)+' séries</span><span>'+(Math.round(sessionVolume(x)/100)/10).toString().replace(".",",")+' t</span>'+(x.duration?'<span>'+dur(x.duration)+'</span>':'')+'</div></div><span class="chev">›</span></button>'; });
+    return h;
+  }
   if(sel==="cardio"){
     var cc=(DB.cardio||[]).slice().sort(function(a,b){ return b.date-a.date; });
     var tot=cc.reduce(function(a,c){ return a+num(c.min); },0);
